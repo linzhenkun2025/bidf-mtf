@@ -2,22 +2,93 @@
   "status": "document checks only; scientific benchmark results are not reproduced",
   "checks": {
     "paper/main.pdf": {
-      "pages": 9,
-      "bytes": 546536,
-      "sha256": "9d8ce81c29de119a0df88d77928aed297b201dea49c49133280fb0789d535f14",
+      "pages": 17,
+      "bytes": 2363438,
+      "sha256": "6ac632b5c284c478a7dc2b668c5b65a0ba5cbe195124998eda80d5d61909d61d",
       "all_pages_have_text": true,
       "replacement_glyphs": 0,
       "page_bounds_overflow": [],
-      "links": 26
+      "links": 27,
+      "original_figure_pixel_matches": [
+        {
+          "original_figure": "4-3",
+          "new_pdf_page": 4
+        },
+        {
+          "original_figure": "4-4",
+          "new_pdf_page": 5
+        },
+        {
+          "original_figure": "4-5",
+          "new_pdf_page": 7
+        },
+        {
+          "original_figure": "4-6",
+          "new_pdf_page": 8
+        },
+        {
+          "original_figure": "4-7",
+          "new_pdf_page": 9
+        },
+        {
+          "original_figure": "4-8",
+          "new_pdf_page": 10
+        },
+        {
+          "original_figure": "4-9",
+          "new_pdf_page": 11
+        }
+      ],
+      "all_seven_primary_originals_present": true
     },
     "docs/双向流研究重建与发布说明.pdf": {
-      "pages": 12,
-      "bytes": 535042,
-      "sha256": "0391c5c1ab1be86c637295a547bdf5f4a55975d59e143cadd9a323636ba3f342",
+      "pages": 19,
+      "bytes": 2113292,
+      "sha256": "65ecda944f4a68baf167aba6296d9db70aa6f93a62cd073681fedd3a82f8a5ec",
       "all_pages_have_text": true,
       "replacement_glyphs": 0,
       "page_bounds_overflow": [],
-      "links": 95
+      "links": 95,
+      "original_figure_pixel_matches": [
+        {
+          "original_figure": "4-3",
+          "new_pdf_page": 4
+        },
+        {
+          "original_figure": "4-4",
+          "new_pdf_page": 5
+        },
+        {
+          "original_figure": "4-5",
+          "new_pdf_page": 7
+        },
+        {
+          "original_figure": "4-6",
+          "new_pdf_page": 8
+        },
+        {
+          "original_figure": "4-7",
+          "new_pdf_page": 9
+        },
+        {
+          "original_figure": "4-8",
+          "new_pdf_page": 11
+        },
+        {
+          "original_figure": "4-9",
+          "new_pdf_page": 13
+        }
+      ],
+      "all_seven_primary_originals_present": true
+    },
+    "docs/毕业论文原始模型图提取集.pdf": {
+      "pages": 8,
+      "bytes": 2273770,
+      "sha256": "0e63ece5609a215a689f4ecafd57ac7eaa0cdaf71958ef96773aba4e3afab3e0",
+      "all_pages_have_text": true,
+      "replacement_glyphs": 0,
+      "page_bounds_overflow": [],
+      "links": 0
     },
     "metadata": {
       "abstract_characters": 1187,
@@ -27,23 +98,39 @@
       "arxiv_id_assigned": false
     },
     "source_images": {
-      "multi-space.png": true,
+      "thesis-fig-4-3.png": true,
+      "thesis-fig-4-4.png": true,
+      "thesis-fig-4-5.png": true,
+      "thesis-fig-4-6.png": true,
+      "thesis-fig-4-7.png": true,
+      "thesis-fig-4-8.png": true,
+      "thesis-fig-4-9.png": true,
       "architecture.png": true,
-      "prefix-supervision.png": true,
       "copy-fusion.png": true
     },
     "source_bundle": {
       "files": [
         "main.tex",
+        "thesis-fig-4-3.png",
+        "thesis-fig-4-4.png",
+        "thesis-fig-4-5.png",
+        "thesis-fig-4-6.png",
+        "thesis-fig-4-7.png",
+        "thesis-fig-4-8.png",
+        "thesis-fig-4-9.png",
         "architecture.png",
-        "multi-space.png",
-        "prefix-supervision.png",
         "copy-fusion.png"
       ],
       "private_thesis_included": false,
       "latex_compiler": "Tectonic 0.17.0",
       "remote_arxiv_compile_verified": false,
       "bibliography": "embedded thebibliography; no external .bib/.bbl dependency"
+    },
+    "original_figures": {
+      "count": 8,
+      "all_native_pixels_preserved": true,
+      "all_display_hashes_match": true,
+      "source_sha256": "3019c11b863c8e49211222b2aadc923e6789beeb131b7a8ae0f098e921a050f6"
     }
   }
 }

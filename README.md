@@ -22,9 +22,17 @@ Fine-Grained Modeling), re-implemented from the thesis description.
 - [中文研究重建与发布说明（PDF）](docs/双向流研究重建与发布说明.pdf)
 - [English author-review paper (PDF)](paper/main.pdf) / [LaTeX](paper/main.tex) / [source draft ZIP](paper/arxiv-source-draft.zip)
 - [Research package overview](docs/OVERVIEW.md) / [arXiv checklist](docs/ARXIV-CHECKLIST.md)
+- [Original thesis figure collection (PDF)](docs/毕业论文原始模型图提取集.pdf) / [figure provenance and corrections](docs/ORIGINAL-FIGURES.md)
 - [Historical evidence and claim boundaries](evidence/claim-boundaries.md)
 
-![BiDF-MTF two flows](assets/architecture.png)
+![Original thesis Fig. 4-5: BiDF-MTF architecture](assets/thesis/fig-4-5.png)
+
+**Original-figure revision v2.** The Chinese guide and English manuscript now use
+original thesis Figs. 4-3 through 4-9, with PDF/printed-page locators. Native RGB
+and soft masks are preserved in `assets/thesis/`; no AI upscaling was used. The
+original Fig. 4-4 swaps E/G labels relative to the equations: this is documented,
+not silently repainted. The separate explanatory drawings are labeled as
+reconstructions and distinguish source embeddings from forward graph memory.
 
 ## 1. Model overview
 
@@ -48,7 +56,11 @@ node set and concatenated, then projected back to `d_model`:
 ### 1.2 Shared Transformer stacks and the two flows
 
 The same `graph_layers` (**GraphTransformer**) and `text_layers`
-(**TextTransformer**) module lists are shared by both flows:
+(**TextTransformer**) module lists are shared by both flows in this compact
+same-depth implementation. The original thesis permits different forward/backward
+depths and shares common lower layers, not necessarily all layers. Original
+Figs.4-5--4-7 show the role-specific routes; execution of cross-attention bypasses
+is established by equations/prose rather than the raster boxes alone:
 
 **Forward generation flow (main task, graph → text)**
 
@@ -83,8 +95,8 @@ default** and matches the thesis entity-mention notion.
 | Label | Rule (1 iff …) | Meaning |
 |-------|----------------|---------|
 | `A[e]` | the contiguous surface span of `e` occurs in `y[:k]` | entity already mentioned in the prefix |
-| `B[e]` | the contiguous surface span of `e` occurs in `y[k:]` | entity is mentioned again in the future |
-| `C[e]` | `id(y[k]) ∈ S_e` | next token hits the entity surface (including its first token, i.e. the entity starts at this boundary) |
+| `B[e]` | the contiguous surface span of `e` occurs in `y[k:]` | entity may be mentioned later (next token included) |
+| `C[e]` | `id(y[k]) ∈ S_e` | next token hits any surface word; not complete entity-start detection |
 
 The next token is included in B's future region: it is still future when the
 prefix ends at `k`. At an inside-entity boundary, full-span matching can miss

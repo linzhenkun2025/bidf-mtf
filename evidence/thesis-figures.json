@@ -1,0 +1,177 @@
+{
+  "revision": "original-figures-v2",
+  "source_title": "基于双向流细粒度多空间自注意力网络的知识图谱到文本生成技术研究",
+  "source_sha256": "3019c11b863c8e49211222b2aadc923e6789beeb131b7a8ae0f098e921a050f6",
+  "source_pdf_pages": 82,
+  "method": "Native embedded image extraction; original RGB and soft mask are preserved separately. Display copy composites the original soft mask onto white. No interpolation or generated pixels. Individual figure PDFs use the source image bounding box as a clipping rectangle.",
+  "figures": [
+    {
+      "original_figure": "3-2",
+      "title": "Graph2seq 模型示意图",
+      "pdf_page": 34,
+      "printed_page": 22,
+      "xref": 134,
+      "smask_xref": 133,
+      "native_width": 2704,
+      "native_height": 1484,
+      "source_bbox_points": [
+        85.03900146484375,
+        315.08935546875,
+        510.23687744140625,
+        548.4450073242188
+      ],
+      "original_embedded_file": "assets/thesis/fig-3-2-embedded.png",
+      "display_image": "assets/thesis/fig-3-2.png",
+      "figure_pdf": "assets/thesis/fig-3-2.pdf",
+      "display_sha256": "54704bb37ea223a3ad77cd6a9d41c897cb48b39441720265bd3a8bfae19e0167",
+      "original_softmask_file": "assets/thesis/fig-3-2-softmask.png"
+    },
+    {
+      "original_figure": "4-3",
+      "title": "基于细粒度多空间交互的深度自注意力网络MTF结构图",
+      "pdf_page": 43,
+      "printed_page": 31,
+      "xref": 172,
+      "smask_xref": 171,
+      "native_width": 1144,
+      "native_height": 1296,
+      "source_bbox_points": [
+        85.03900146484375,
+        110.43325805664062,
+        510.2369079589844,
+        592.1259765625
+      ],
+      "original_embedded_file": "assets/thesis/fig-4-3-embedded.png",
+      "display_image": "assets/thesis/fig-4-3.png",
+      "figure_pdf": "assets/thesis/fig-4-3.pdf",
+      "display_sha256": "21f41db9659eba69b1ffd3162c41809d88bc16d417f869d932f97a9bd7a7e828",
+      "original_softmask_file": "assets/thesis/fig-4-3-softmask.png"
+    },
+    {
+      "original_figure": "4-4",
+      "title": "MTF空间集合转换示意图",
+      "pdf_page": 45,
+      "printed_page": 33,
+      "xref": 181,
+      "smask_xref": 180,
+      "native_width": 3052,
+      "native_height": 1790,
+      "source_bbox_points": [
+        85.03900146484375,
+        85.02914428710938,
+        510.23687744140625,
+        334.4079895019531
+      ],
+      "original_embedded_file": "assets/thesis/fig-4-4-embedded.png",
+      "display_image": "assets/thesis/fig-4-4.png",
+      "figure_pdf": "assets/thesis/fig-4-4.pdf",
+      "display_sha256": "5c565d2ec5739ff04a12d1f248e086e5009a6b3b73bb88fb1a530a014075db13",
+      "original_softmask_file": "assets/thesis/fig-4-4-softmask.png"
+    },
+    {
+      "original_figure": "4-5",
+      "title": "BiDF-MTF整体结构图",
+      "pdf_page": 49,
+      "printed_page": 37,
+      "xref": 196,
+      "smask_xref": 195,
+      "native_width": 1610,
+      "native_height": 1638,
+      "source_bbox_points": [
+        85.03900146484375,
+        85.04934692382812,
+        510.23687744140625,
+        517.6419677734375
+      ],
+      "original_embedded_file": "assets/thesis/fig-4-5-embedded.png",
+      "display_image": "assets/thesis/fig-4-5.png",
+      "figure_pdf": "assets/thesis/fig-4-5.pdf",
+      "display_sha256": "f849455dc9d1d2243182737ae8ab9a18345e89a4fae0a4f784b228f6bbef3a4e",
+      "original_softmask_file": "assets/thesis/fig-4-5-softmask.png"
+    },
+    {
+      "original_figure": "4-6",
+      "title": "正向学习流（生成）流程图",
+      "pdf_page": 51,
+      "printed_page": 39,
+      "xref": 205,
+      "smask_xref": 204,
+      "native_width": 1676,
+      "native_height": 1622,
+      "source_bbox_points": [
+        85.03900146484375,
+        85.05081176757812,
+        510.23687744140625,
+        496.54901123046875
+      ],
+      "original_embedded_file": "assets/thesis/fig-4-6-embedded.png",
+      "display_image": "assets/thesis/fig-4-6.png",
+      "figure_pdf": "assets/thesis/fig-4-6.pdf",
+      "display_sha256": "ef44d9faa60d38d3a7ae536eb3938e7c1996f8e5cbe14e262baf7c7195242479",
+      "original_softmask_file": "assets/thesis/fig-4-6-softmask.png"
+    },
+    {
+      "original_figure": "4-7",
+      "title": "反向学习流（理解）流程图",
+      "pdf_page": 54,
+      "printed_page": 42,
+      "xref": 217,
+      "smask_xref": 216,
+      "native_width": 1686,
+      "native_height": 1608,
+      "source_bbox_points": [
+        85.03900146484375,
+        85.04116821289062,
+        510.2369079589844,
+        490.5679931640625
+      ],
+      "original_embedded_file": "assets/thesis/fig-4-7-embedded.png",
+      "display_image": "assets/thesis/fig-4-7.png",
+      "figure_pdf": "assets/thesis/fig-4-7.pdf",
+      "display_sha256": "8a9b29b65910093144a4e4dfac9644035975eb0747ed9443fc6b4e9cded60423",
+      "original_softmask_file": "assets/thesis/fig-4-7-softmask.png"
+    },
+    {
+      "original_figure": "4-8",
+      "title": "反向内容理解示例图",
+      "pdf_page": 55,
+      "printed_page": 43,
+      "xref": 223,
+      "smask_xref": 222,
+      "native_width": 2608,
+      "native_height": 1670,
+      "source_bbox_points": [
+        85.03900146484375,
+        145.11288452148438,
+        510.23687744140625,
+        417.38299560546875
+      ],
+      "original_embedded_file": "assets/thesis/fig-4-8-embedded.png",
+      "display_image": "assets/thesis/fig-4-8.png",
+      "figure_pdf": "assets/thesis/fig-4-8.pdf",
+      "display_sha256": "af4e5051a209d90fdaecf4282cc0d92797bc6b572363c02a346308a284dd2d1c",
+      "original_softmask_file": "assets/thesis/fig-4-8-softmask.png"
+    },
+    {
+      "original_figure": "4-9",
+      "title": "BiDF-MTF推断阶段拷贝机制示意图",
+      "pdf_page": 56,
+      "printed_page": 44,
+      "xref": 229,
+      "smask_xref": 228,
+      "native_width": 1626,
+      "native_height": 890,
+      "source_bbox_points": [
+        148.82000732421875,
+        256.2226257324219,
+        446.45721435546875,
+        419.135986328125
+      ],
+      "original_embedded_file": "assets/thesis/fig-4-9-embedded.png",
+      "display_image": "assets/thesis/fig-4-9.png",
+      "figure_pdf": "assets/thesis/fig-4-9.pdf",
+      "display_sha256": "0f1c52746c673eb7b22f446ba7d689c874e6e4aaf49f59c9a693f49222429d35",
+      "original_softmask_file": "assets/thesis/fig-4-9-softmask.png"
+    }
+  ]
+}

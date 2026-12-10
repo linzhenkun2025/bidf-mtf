@@ -1,10 +1,10 @@
 \documentclass[11pt]{article}
 \usepackage[margin=0.9in]{geometry}
-\usepackage{amsmath,amssymb,graphicx,booktabs,tabularx,url,hyperref}
+\usepackage{amsmath,amssymb,graphicx,booktabs,tabularx,url,hyperref,placeins}
 \hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
 \title{BiDF-MTF: Revisiting Prefix-Conditioned Graph States\\for Knowledge-Graph-to-Text Generation}
 \author{Zhenkun Lin\\\small Author name and coauthor list require confirmation before submission}
-\date{Research reconstruction draft, December 2026}
+\date{Original-figure revision (v2), December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -33,8 +33,27 @@ p(Y\mid\mathcal G,\mathrm{title})=\prod_{t=1}^T p(y_t\mid\mathcal G,\mathrm{titl
 \end{equation}
 Concatenation is a storage convention, not a claim that the graph is inherently a sequence. Source positions restart within entities and the title. Candidate copies exclude title tokens in the reference implementation unless explicitly enabled. This choice must be separated from undocumented historical details.
 
+\section{Original-figure provenance and reading convention}
+This revision directly recovers the thesis's embedded model images, rather than using newly drawn diagrams as substitutes. The source is the supplied 82-page thesis \cite{thesis}, SHA-256 \texttt{3019c11b863c8e49...}. Original RGB image streams and soft masks are preserved; display images are composited onto white at their native pixel dimensions, without super-resolution or generative editing. Figure number, PDF page and printed page are recorded below and in \texttt{evidence/thesis-figures.json}. The full thesis and its private front matter are not distributed; only the requested figure crops are included.
+
+\begin{center}\small
+\begin{tabular}{llrr}\toprule Original figure & Subject & PDF page & Printed page\\\midrule
+4-3 & MTF architecture &43&31\\
+4-4 & Three source-token spaces &45&33\\
+4-5 & BiDF-MTF overall architecture &49&37\\
+4-6 & Forward generation flow &51&39\\
+4-7 & Backward understanding flow &54&42\\
+4-8 & Entity-understanding example &55&43\\
+4-9 & Inference copy fusion &56&44\\\bottomrule
+\end{tabular}
+\end{center}
+Blue arrows in original Figs. 4-5/4-6 denote forward generation; orange arrows in Figs. 4-5/4-7 denote backward understanding. Original labels are retained, including apparent errors. In Fig. 4-4 the drawing labels the graph-structure space E and the external/global space G; the thesis prose and equations use E for external/global and G for graph structure. We use the latter convention consistently and flag the mismatch rather than silently modifying the source image. Drawings and equations must be read together: a sublayer being drawn does not mean that the active flow passes through it.
+
+The original figure calls the intermediate hidden states Text/Graph Encoder Embedding; these are contextual encoder outputs, not merely the input embedding tables. Its third-column heading ``Next Word Probabilities'' in Fig. 4-8 labels a table of binary entity indicators, not a measured probability vector. Both original names remain unchanged in the extracted images.
+
 \section{Multi-spatial fine-grained encoding}
-\begin{figure}[ht]\centering\includegraphics[width=\linewidth]{multi-space.png}\caption{MTF has one source-token set and three interaction spaces. Redrawn conceptual diagram; not recovered original artwork.}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=.77\linewidth,height=.74\textheight,keepaspectratio]{thesis-fig-4-3.png}\caption{Original thesis Fig. 4-3, MTF architecture. Direct extraction from PDF p.43 / printed p.31. Three parallel graph-side attentions feed Feature Fusion Layer and residual normalization; the text side uses self-attention, cross-attention, feed-forward and Linear/Softmax\ \&\ Copy. Original image 1144 by 1296 pixels.}\label{fig:mtf-original}\end{figure}
+\begin{figure}[htbp]\centering\includegraphics[width=\linewidth]{thesis-fig-4-4.png}\caption{Original thesis Fig. 4-4, source-token space transformation, PDF p.45 / printed p.33. The displayed E/G labels are interchanged relative to the surrounding prose/equations; the image is unaltered. Our text uses I=internal, E=external/global, G=graph structure.}\label{fig:spaces-original}\end{figure}
 Each token is initialized by a shared embedding and within-group sinusoidal position:
 \begin{equation}H_i^0=E(x_i)+PE(u(i)).\end{equation}
 The internal space $I$ permits attention among tokens owned by the same entity or title. The global space $E$ permits all source-token pairs. The graph space $G$ connects token pairs whose owning entities have a triple, with inverse relations and self loops. Relation matrices transform the messages in the graph branch. For dot-product branches,
@@ -48,18 +67,23 @@ s_{ijr}=\operatorname{LeakyReLU}\{a^\top[W_rQ_i;W_rK_j]\},\quad Z_i^G=\sum_{(j,r
 The current compact code deliberately uses a weighted bilinear query--key score with relation bias and a shared value transform rather than the full relation matrices and concatenation scoring above. Its copy attention is dot-product rather than the thesis's additive attention. These are substantive reference-model deviations, not exact reproductions.
 Branches are concatenated and projected to the residual width, followed by residual connections, normalization and a feed-forward network. This projection makes dimensions explicit; historical head counts and dimensions are not sufficient by themselves to reconstruct every hidden interface. With dense global attention, storage and computation scale quadratically in the number of source tokens. The small reference model is not a scalability result.
 
+\FloatBarrier
 \section{The two flows}
-\begin{figure}[ht]\centering\includegraphics[width=\linewidth]{architecture.png}\caption{Forward generation and backward understanding share graph/text modules. In the backward path, graph queries attend only to the observed prefix.}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=.88\linewidth,height=.74\textheight,keepaspectratio]{thesis-fig-4-5.png}\caption{Original thesis Fig. 4-5, BiDF-MTF overall architecture, PDF p.49 / printed p.37. Blue: graph encoding to text decoding. Orange: prefix encoding to graph decoding and Linear/Sigmoid auxiliary heads. White/gray denote GraphTransformer/TextTransformer, not separate models for each direction.}\label{fig:bidf-original}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=.88\linewidth,height=.74\textheight,keepaspectratio]{thesis-fig-4-6.png}\caption{Original thesis Fig. 4-6, forward generation, PDF p.51 / printed p.39. Graph Encoder Embedding feeds the text-side cross-attention. According to the thesis equations/prose, the graph-side cross-attention is bypassed; the original retains its box without an explicit disabled label, so the raster alone does not prove execution.}\label{fig:forward-original}\end{figure}
+\begin{figure}[p]\centering\includegraphics[width=.88\linewidth,height=.74\textheight,keepaspectratio]{thesis-fig-4-7.png}\caption{Original thesis Fig. 4-7, backward understanding, PDF p.54 / printed p.42. Text Encoder Embedding feeds graph cross-attention. Text-side cross-attention is bypassed according to the prose; the original retains its box. Graph input starts at Node Embedding plus positions, not final forward memory.}\label{fig:backward-original}\end{figure}
 \subsection{Forward generation}
-GraphTransformer encodes $X$ while bypassing its text cross-attention sublayer, producing static memory $H$. TextTransformer receives a causal prefix and attends to $H$, producing decoder state $s_t$. A vocabulary head gives $P_{\rm vocab,t}$. Additive attention gives the forward source-copy distribution $a_{f,t}$. If $p_t$ denotes the probability of copying,
+\subsection{Forward generation}
+GraphTransformer encodes $X$ while bypassing its text cross-attention sublayer, producing static memory $H$. This bypass follows equations 4-19--4-21 and the thesis footnote; original Fig. 4-6 retains the Graph Multi-Head Attention box without an explicit disabled label, so the image alone cannot establish whether it executes. TextTransformer receives a causal prefix and attends to $H$, producing decoder state $s_t$. A vocabulary head gives $P_{\rm vocab,t}$. Additive attention gives the forward source-copy distribution $a_{f,t}$. If $p_t$ denotes the probability of copying,
 \begin{equation}
  P_t(w)=(1-p_t)P_{\rm vocab,t}(w)+p_t\sum_{i:x_i=w}a_{f,t,i}.
 \end{equation}
 The summation is essential for duplicate source tokens. A fixed-vocabulary toy implementation supports only words present in the constructed vocabulary and is not an open-vocabulary benchmark system.
 \subsection{Backward understanding}
-At prediction time $t$, TextTransformer encodes \emph{only} $Y_{<t}$ and bypasses graph cross-attention. GraphTransformer reprocesses source tokens with its text cross-attention enabled, taking graph states as queries and prefix states as keys/values. It yields $D_t$, the prefix-conditioned graph states. Sharing means that the same graph and text self-attention/feed-forward parameters operate in both roles; the cross-attention sublayers are bypassed where not needed.
+At prediction time $t$, TextTransformer encodes \emph{only} $Y_{<t}$ and bypasses graph cross-attention. GraphTransformer reprocesses source tokens with its text cross-attention enabled, taking graph states as queries and prefix states as keys/values. It yields $D_t$, the prefix-conditioned graph states. Original Fig. 4-7 sends Text Encoder Embedding to graph cross-attention while bypassing text cross-attention. Importantly, its graph input is Node Embedding plus positional encoding, not the final static graph memory from the forward run; $H$ and $D_t$ are two role-specific outputs of shared graph modules, not an asserted recurrent update $D_t=f(D_{t-1},y_t)$. The shared self-attention/feed-forward modules operate in both roles on common layers; full stack reuse is valid only for the equal-depth configuration used by the compact code. The cross-attention sublayers are bypassed where not needed. Original Fig. 4-5 explicitly marks $N_{GraphEnc}$, $N_{GraphDec}$, $N_{TextDec}$ and $N_{TextEnc}$; equal depth is an experimental setting, not an architectural necessity. The thesis permits only common lower layers to share when depths differ. The compact code uses equal forward/backward depth and full stack reuse as a simpler configuration.
 
 This path is not reverse-order generation, not a new graph extracted from raw text, and not a name for back-propagation. It predicts properties of the already supplied graph in the context of the prefix. Static $H$ can be cached, while $D_t$ changes with the prefix. Recomputing the full prefix on every step is expensive; caching or sparse refresh is future work, not a demonstrated optimization.
+\FloatBarrier
 \subsection{Auxiliary targets and alignment}
 For entity $e$ at a prefix boundary, the thesis defines:
 \begin{enumerate}
@@ -67,8 +91,8 @@ For entity $e$ at a prefix boundary, the thesis defines:
 \item $z^B_{e,t}$: will $e$ appear in the remaining reference text?
 \item $z^C_{e,t}$: is $e$ the entity at the next output position?
 \end{enumerate}
-A and B can both equal one. This is the main conceptual difference from a rule that always suppresses an entity after its first mention. Future reference text is available \emph{only to construct training labels}. It must never enter the backward encoder at prediction time. A forward decoder should use a causal mask; padding masks are a separate mechanism.
-\begin{figure}[ht]\centering\includegraphics[width=\linewidth]{prefix-supervision.png}\caption{Illustrative mention labels. This synthetic sentence is not a benchmark output.}\end{figure}
+A and B can both equal one, as CRF Model does in original Fig. 4-8. The actual thesis table has four entities; earlier synthetic replacement diagrams must not be mistaken for that original example. The input graph/prefix alone does not uniquely determine B/C labels without a specified continuation. This is the main conceptual difference from a rule that always suppresses an entity after its first mention. Future reference text is available \emph{only to construct training labels}. It must never enter the backward encoder at prediction time. A forward decoder should use a causal mask; padding masks are a separate mechanism.
+\begin{figure}[htbp]\centering\includegraphics[width=\linewidth]{thesis-fig-4-8.png}\caption{Original thesis Fig. 4-8, backward content-understanding example, PDF p.55 / printed p.43. At the shown prefix CRF Model has A/B/C=1/1/1; Event Detection has 1/0/0; SemEval 2011 Task 11 and HMM Models have 0/1/0. These labels belong to the thesis's specific illustrative continuation, not a benchmark prediction.}\label{fig:aux-original}\end{figure}
 The thesis mixes entity-level descriptions with token-level copying and does not fully specify subword/span alignment. The reference code pools word-node states to entity states. Its default A/B labels require complete contiguous entity-surface matches in the prefix or remaining reference beginning at the next output. C is explicitly a next-token hit on any surface word, not proof that a full entity starts there. A weaker any-surface-token A/B variant is available. These alternatives are not asserted to match the original training pipeline. Aliases, overlapping entities, partial mentions, subwords and pronouns require dedicated evaluation. Lexical supervision can miss semantic mentions.
 
 Sigmoid heads predict $q^k_{e,t}$ from $D_t$. The complete binary cross-entropy reconstruction is
@@ -79,8 +103,9 @@ The thesis's displayed equation abbreviates this expression; it should not be in
 \begin{equation}\mathcal L=\mathcal L_{gen}+\lambda\mathcal L_{aux}.\end{equation}
 Historical training uses forward copy for $\mathcal L_{gen}$ and reserves backward-copy fusion for inference. The thesis also reports that auxiliary loss did not update the text-side decoder because of GPU-memory constraints. A detached prefix representation is an explicit reconstruction option; full-gradient training is a different experimental configuration.
 
+\FloatBarrier
 \section{Inference-time copy correction}
-\begin{figure}[ht]\centering\includegraphics[width=\linewidth]{copy-fusion.png}\caption{The reference contract adds renormalization and an all-masked fallback to the thesis's displayed fusion.}\end{figure}
+\begin{figure}[htbp]\centering\includegraphics[width=\linewidth]{thesis-fig-4-9.png}\caption{Original thesis Fig. 4-9, inference copy mechanism, PDF p.56 / printed p.44. The backward-copy distribution is scaled by beta and added to forward copy, then masked. The original picture does not show normalization or all-masked fallback; those are explicit reconstruction safeguards, not recovered original operations.}\label{fig:copy-original}\end{figure}
 The thesis normalizes next-entity predictions into a correction $a_{b,t}$ and thresholds future-mention predictions at 0.5 to create a keep mask $m_t$. Its displayed fusion is $\operatorname{softmax}(a_{f,t}+\beta a_{b,t})\,m_t$. A mask after softmax can make the total mass smaller than one. We explicitly reconstruct:
 \begin{align}
  r_{t,i}&=\operatorname{softmax}_i(a_{f,t,i}+\beta a_{b,t,i}),\\
@@ -90,6 +115,7 @@ If all valid copy positions are masked, the implementation falls back to $a_{f,t
 
 Using probability-space values inside another softmax is faithfully motivated by the displayed thesis formula, but it compresses differences. Logit-space fusion, soft masks, temperature scaling and calibrated future heads should be compared as separate variants. Hard masks can suppress an important entity when B is wrong; the vocabulary channel still permits words that the copy channel masks. The method is therefore neither a hard coverage guarantee nor a factuality guarantee.
 
+\FloatBarrier
 \section{Historical evidence, not reproduced results}
 \subsection{Provenance}
 All numerical results in this section are transcribed from the supplied thesis: PDF pages 67--71, printed pages 55--59, Tables 5-5 through 5-9. Original checkpoints, prediction files, training logs and the original training repository were not recovered. Some baseline rows were imported from prior literature and others were rerun according to thesis footnotes. Their preprocessing and score implementations cannot be newly certified. No statistical significance claim is made.
@@ -136,6 +162,12 @@ Before publication, the author must verify the English name, coauthor list, advi
 \section{Conclusion}
 The idea worth preserving is a prefix-conditioned graph representation that distinguishes past and future entity mentions and feeds that understanding back into generation. The thesis provides historical evidence of improved entity recall on AGENDA, alongside weak or mixed effects on WebNLG and informative negative ablations. A transparent reconstruction can preserve this work without inflating novelty, replacing historical scores with toy checks, or presenting an untested modern extension as established research.
 
+\clearpage
+\section{Reconstruction diagrams, separate from originals}
+The following explanatory drawings are revised against the recovered originals. They are not original thesis figures. Their source locators and any added engineering safeguards are labeled so that the original architecture, new exposition, and compact reference implementation remain distinct.
+\begin{figure}[htbp]\centering\includegraphics[width=\linewidth]{architecture.png}\caption{Revised explanatory flow schematic, checked against original Figs. 4-5--4-7. The backward graph run starts from the same source-token embeddings and positions, not from final forward memory. Sharing across unequal depths is limited to common layers.}\end{figure}
+\begin{figure}[htbp]\centering\includegraphics[width=\linewidth]{copy-fusion.png}\caption{Reconstruction copy contract, based on original Fig. 4-9 plus equation 4-36. Renormalization and all-masked fallback are added explicitly, not depicted as operations recovered from the source figure.}\end{figure}
+\clearpage
 \begin{thebibliography}{99}
 \bibitem{thesis} Zhenkun Lin. \emph{Text Generation from Knowledge Graph with Bi-Directional Flow for Multi-Spatial Interactive Transformers with Fine-Grained Modeling}. M.Eng. thesis, Sun Yat-sen University, cover dated 23 November 2021. Supplied private source; public bibliographic record to be confirmed by the author.
 \bibitem{koncel} R. Koncel-Kedziorski et al. Text Generation from Knowledge Graphs with Graph Transformers. NAACL, 2019. \url{https://aclanthology.org/N19-1238/}.

@@ -117,5 +117,16 @@
     "all-mask fallback considers only valid entity nodes",
     "incomplete gradient accumulation groups stepped",
     "unknown does not shorten span"
-  ]
+  ],
+  "original_figure_revision": {
+    "version": "v2",
+    "figures_extracted": 8,
+    "primary_originals_in_each_manuscript": 7,
+    "source_manifest": "evidence/thesis-figures.json",
+    "code_tests": "33 passed in 3.34s",
+    "code_changed": false,
+    "benchmark_training_rerun": false,
+    "guide_pages": 19,
+    "paper_pages": 17
+  }
 }

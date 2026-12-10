@@ -3,14 +3,18 @@
 本项目将一份历史硕士论文的“双向流”构思整理为可理解、可审阅、可运行的研究归档。**当前为私有审阅阶段，不是已发表的 arXiv 论文，也不是原实验复现。**
 
 ## 推荐阅读顺序
-1. [中文：双向流研究重建与发布说明](双向流研究重建与发布说明.pdf)——12页，补齐背景、双向路径、三辅助任务、公式修复、历史证据、相关工作和发布路径。
-2. [英文研究稿 PDF](../paper/main.pdf)——9页，论文形式的作者审阅草稿。
+1. [中文：双向流研究重建与发布说明](双向流研究重建与发布说明.pdf)——19页，直接纳入原图4-3至4-9并补齐背景、双向路径、三辅助任务、勘误、历史证据、相关工作和发布路径。
+2. [英文研究稿 PDF](../paper/main.pdf)——17页，原图修订v2，论文形式的作者审阅草稿。
 3. [可编辑 LaTeX](../paper/main.tex)、[干净源包](../paper/arxiv-source-draft.zip)、[元数据草案](../paper/submission-metadata.json)。源包只含主.tex和使用的图，不含私有学位论文。
 4. [参考实现 README](../README.md)及实现差异说明——新写的紧凑PyTorch项目，不是恢复原代码。
 5. [arXiv 作者材料清单](ARXIV-CHECKLIST.md)、[官方政策详细研究](arxiv-research.json)。
 6. [历史成绩JSON](../evidence/thesis-results.json)、[主张边界](../evidence/claim-boundaries.md)、[相关工作核对](related-work.json)。
 
-## 核心图（SVG可编辑，另附PNG和PDF）
+## 原始模型图（本版主要视觉证据）
+- [8页原图提取集](毕业论文原始模型图提取集.pdf)：图3-2及图4-3至4-9；原生像素、未超分。
+- [来源、页码与修订记录](ORIGINAL-FIGURES.md) / [xref与hash清单](../evidence/thesis-figures.json)。
+
+## 补充说明图（SVG可编辑，不是原图）
 - [总体双向流](../assets/architecture.svg)
 - [MTF多空间编码](../assets/multi-space.svg)
 - [前缀辅助监督](../assets/prefix-supervision.svg)

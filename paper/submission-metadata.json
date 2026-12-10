@@ -8,7 +8,7 @@
   "cross_list_optional": ["cs.LG"],
   "license": null,
   "abstract": "Knowledge-graph-to-text generation must express source facts while selecting and ordering entity mentions. This manuscript revisits BiDF-MTF, a method described in the author's master's thesis dated November 23, 2021. Its multi-spatial Transformer models source tokens within entities, across the entire source, and along relation-aware graph edges. A backward understanding flow conditions graph states on the observed text prefix and predicts whether an entity has been mentioned, will be mentioned later, or is the next entity to emit. These predictions guide inference-time copying without imposing a blanket penalty on repeated mentions. We recover the method from the thesis, distinguish historical results from new reference-code checks, and specify missing normalization and alignment details. The historical AGENDA results show improved entity recall over the MTF baseline; the WebNLG results show only a small BLEU improvement and regressions on several other metrics. No benchmark reproduction, current state-of-the-art claim, or causal proof of an over-smoothing remedy is made. The accompanying implementation is a compact reconstruction rather than recovered original code.",
-  "comments_proposed": "9 pages, 4 figures. Author-review reconstruction draft of a 2021 master's thesis method; historical benchmark values are not independently reproduced.",
+  "comments_proposed": "17 pages, 9 figures (7 original thesis diagrams and 2 reconstruction supplements). Original-figure revision v2 of a 2021 master's thesis method; historical benchmark values are not independently reproduced.",
   "journal_ref": null,
   "arxiv_id": null,
   "release_gates": [

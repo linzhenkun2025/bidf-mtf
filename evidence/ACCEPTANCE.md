@@ -6,10 +6,11 @@ Research reconstruction and code-path verification, **not** reproduction of AGEN
 ## Final checks
 - Fresh project-local Python 3.11 virtual environment installed successfully with pinned torch 2.15.0 / numpy 2.4.6 / pytest 9.2.0.
 - Editable package install succeeded.
-- **33 tests passed** in the final project environment (4.32 s).
+- **33 tests passed** again in this original-figure revision (3.34 s); original fresh environment install check was 4.32 s.
 - Real 30-epoch CPU toy training: generation NLL **3.098492 → 0.059190**, auxiliary BCE **0.644131 → 0.226770**, 272,388 parameters, 5.53 s.
 - Toy training-set example generated `event model and error score help whisper detection .`, exactly matching that example's reference. Two inference fallback steps. This is a training-set smoke example, **not held-out quality or generalization evidence**.
-- Chinese guide: 12 pages; English author-review paper: 9 pages; all pages have extractable text, no replacement glyphs or page-boundary overflow. Used figures and LaTeX source are self-contained. Remote arXiv compilation has not been tested.
+- Original-figure revision v2: Chinese guide 19 pages; English paper 17 pages; original-figure collection 8 pages. Original Figs.4-3--4-9 are present in both manuscripts with pixel-digest matches, captions and source-page locators; all pages have extractable text, no replacement glyphs or page-boundary overflow. Remote arXiv compilation is not tested.
+- This revision does not change model code or rerun benchmark training. The 33-test code check below was rerun; recorded toy training is the earlier actual smoke run, not a new v2 experiment.
 
 ## Repairs discovered in acceptance review
 1. EOS teacher-forcing position had not seen the final reference token; corrected input to `[BOS] + full reference`.

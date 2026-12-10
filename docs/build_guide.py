@@ -15,15 +15,56 @@ PAGES=[
 ('10｜源文件、许可与永久记录', '''<h1>先保守发布，避免以后无法收回</h1><h2>格式与权利</h2><p>若用LaTeX写稿，应提交源包而不是只回传LaTeX生成的PDF。带齐图片与引用，不包含.log/.aux等无用中间产物。这里的英文源稿和图可作为起点，最终需在arXiv系统预览并核对编译。</p><p>PDF稿需要可机器读取、嵌入字体；扫描件不能代替论文。源文件要求以官方最新系统为准。</p><p>原学位论文有学校使用授权声明，但这本身不能证明现在可以选择任何公开许可。导师贡献、共同作者、学校协议与原文提及的专利仍需你核实。不要擅自把现公司写成该历史工作的单位。</p><h2>许可证是两个决定</h2><p><b>代码</b>可以选择MIT/Apache-2.0等，但这是公开授权决定，需要作者确认。当前暂保留权利，不宣称已完成开放许可证发布。</p><p><b>论文</b>需要选择arXiv非排他分发许可或可选CC许可。arXiv许可不可撤销，公告后论文不会整体删除；可做替换版本或withdrawal标记，不能当成可随时删除的网盘。</p><h2>时间与账号</h2><p>质量检查通常数日，复杂情形更久，不能承诺某天上线。arXiv编号在公告后分配，不能提前提供或倒推成2021年发表。代理提交有额外要求；最后由作者本人审核与提交最稳妥。</p><p class="small"><a href="https://info.arxiv.org/help/submit_tex.html">TeX提交</a> · <a href="https://info.arxiv.org/help/submit_pdf.html">PDF要求</a> · <a href="https://info.arxiv.org/help/license/index.html">许可证</a> · <a href="https://info.arxiv.org/help/policies/submission_agreement.html">提交协议</a> · <a href="https://info.arxiv.org/help/third_party_submission.html">第三方提交</a> · <a href="https://info.arxiv.org/help/withdraw.html">撤回</a></p>''',None),
 ('11｜下一步：从研究归档到可信预印本', '''<h1>建议走两条清晰的路线</h1><h2>路线A：历史方法的透明技术报告</h2><p>保留历史方法与数值，但全面标注来源和未复跑状态；公开参考实现及toy验证，说明原代码缺失与重建差异。这是较轻的路线，但仍需有足够研究内容，arXiv接收并无保证。</p><h2>路线B：重建实验后的正式研究稿</h2><p>找回原代码/权重最好；否则固定参考实现，对两个数据集及现代强基线重新实验。把收益集中在实体提及/事实性/成本的可测问题。若新增LLM适配，它是独立新贡献，需新实验验证。</p><div class="callout"><b>推荐</b>：当前先把GitHub作为私有研究归档交付，完整保存正文、图、证据和代码；完成作者/权利/许可确认与基准实验后，再公开仓库并由本人投arXiv。</div><h2>只有你能补齐的核心信息</h2><ul><li>英文署名与最终作者名单；导师/其他贡献者是否应署名及是否同意。</li><li>学校协议、已公开专利或既往发表对公开分发的限制。</li><li>公开代码许可证、论文许可证，以及何时将private改为public。</li><li>你的arXiv账户是否已有、是否具备所需背书；登录/验证码需本人完成。</li></ul><p>不需要提供密码或token到聊天。可以通过官方页面本人登录，之后继续协助核对源包和元数据。</p><p><b>当前已经做的</b>：论文理解、背景重构、公式/历史数字校核、英文草稿、可编辑架构图和参考项目。<b>没有做的</b>：原始基准复跑、开放许可授权、公开论文提交、获得arXiv ID。</p><p class="small">本PDF为研究重建说明，不替代作者审阅或学校/专利权利核实。</p>''',None)
 ]
+# v2: original thesis figures are used as primary visual evidence.
+REVISIONS={
+  0:[('本次形成：中文方法说明、英文论文草稿、重画架构图、可运行参考项目，以及arXiv投稿可行性结论。','本版v2直接使用毕业论文模型原图：已提取图3-2、图4-3至4-9，并以原图核对中英文描述。重画图只保留为明确标注的说明图，不再代替原始架构。'),('先看第2—5页找回idea；再看第6—8页理解公式和证据边界；最后看第9—12页决定实验和发布路径。','先看背景和方法，再读各原图独立页。每张原图标明图号、PDF页、正文页与原生像素。正文区分原图证据、重建约定和未来研究。')],
+  2:[('本页配图为重新绘制的概念结构，不是原图恢复。','图4-3/4-4原图见紧接的独立页；图4-4的E/G标字与正文互换，本文沿用公式的E=外部、G=图结构，并保留原图注明勘误。')],
+  3:[('静态图H可缓存；反向D(t)按前缀更新。','原图4-7的反向图输入是Node Embedding+Positional Encoding，而非最终正向编码H；D(t)并非D(t-1)的递归状态更新。原图标四个N，正反向深度允许不同，仅共同低层共享。静态图H可缓存；反向D(t)按前缀重算。')],
+  4:[('来源：原PDF第55页，正文43页；示例为人工构造，不是实验生成结果。','来源：原图4-8，PDF第55页／正文43页。已恢复原四实体案例：CRF Model=(1,1,1)，Event Detection=(1,0,0)，SemEval 2011 Task 11与HMM Models=(0,1,0)。这些是原文特定后续文本的监督，不是基准预测。')],
+  5:[('原文没有明确写归一化与回退。','原图4-9也未显示重归一化与回退。因此下述修复仅属于参考实现，不应被画成已从原图恢复的操作。')]
+}
+for index,pairs in REVISIONS.items():
+    title,body,image=PAGES[index]
+    for old,new in pairs:
+        if old not in body:raise ValueError(f'Missing revision target on page {index+1}')
+        body=body.replace(old,new)
+    PAGES[index]=(title,body,None if index in [2,3,4,5] else image)
+
+MANIFEST=json.loads((R/'evidence'/'thesis-figures.json').read_text())
+INFO={f['original_figure']:f for f in MANIFEST['figures']}
+FIGURE_NOTES={
+ '4-3':'MTF完整结构：左侧三路Internal/Graph/External Entity Attention、Feature Fusion与Add&Norm；右侧文本Self/Cross Attention、Feed Forward、Linear和Softmax & Copy。原图不是仅有三空间的高层框图。',
+ '4-4':'保留原图：图结构标E、实体外部标G，与正文公式的E=外部/G=图结构相反。本文以正文公式为准，说明图纠正标签；不修改原像素。',
+ '4-5':'蓝色为正向生成、橙色为反向理解；白/灰为GraphTransformer/TextTransformer。四个N标出GraphEnc、GraphDec、TextDec、TextEnc，不能默认所有方向深度相同。',
+ '4-6':'按正文公式/脚注，正向图cross旁路，文本cross读Graph Encoder Embedding。原图仍保留子层盒，没有明确停用标志；仅凭图像走线不能确定实际执行。',
+ '4-7':'按正文，反向文本cross旁路，输出Text Encoder Embedding；原图子层盒未明确标停用。图側从Node Embedding+Position进入，以前缀特征为cross KV，不能将正向H或上一步D直接更新。',
+ '4-8':'原四实体监督：CRF Model=(1,1,1)，Event Detection=(1,0,0)，SemEval 2011 Task 11=(0,1,0)，HMM Models=(0,1,0)。A已提及，B未来提及，C下一实体；B/C需对应后续参考，前缀本身不唯一确定。',
+ '4-9':'原图显示反向拷贝beta缩放、与正向拷贝相加、再遮蔽。归一化/全mask回退须另写，不能宣称原图已有；词表通道也不被copy mask硬限制。'
+}
+def original_entry(no):
+    f=INFO[no]
+    body=f'<h1>原图 {no}｜{f["title"]}</h1><p class="small">来源：原毕业论文；PDF第{f["pdf_page"]}页／正文第{f["printed_page"]}页。原生像素{f["native_width"]} × {f["native_height"]}。直接提取并保留透明度，未重绘、未超分。</p><p>{FIGURE_NOTES[no]}</p>'
+    return (f'原图{no}',body,'@original:'+no)
+
+UPDATED=[]
+for index,entry in enumerate(PAGES):
+    UPDATED.append(entry)
+    for no in {2:['4-3','4-4'],3:['4-5','4-6','4-7'],4:['4-8'],5:['4-9']}.get(index,[]):
+        UPDATED.append(original_entry(no))
+PAGES=UPDATED
 CSS='''body {font-family:sans-serif;font-size:11pt;line-height:1.48;color:#20334b;} h1 {font-size:23pt;color:#15375f;margin:0 0 16pt;} h2 {font-size:14pt;color:#245d88;margin:13pt 0 6pt;} p {margin:7pt 0;} li{margin-bottom:5pt;} .lead {font-size:17pt;color:#527089;} .small {font-size:9pt;color:#61748a;} .callout {background:#edf4fa;padding:13pt;margin:12pt 0;border-left:3pt solid #286f9c;} .formula {font-family:monospace;background:#f0f5f6;padding:10pt;margin:8pt 0;font-size:10pt;} .warn{color:#885b22;background:#fff5de;padding:8pt;} table {border-collapse:collapse;width:100%;font-size:10pt;margin:10pt 0;} th,td{border-bottom:1px solid #bccbd8;padding:7pt 4pt;text-align:left;} th{background:#e8f1f8;} a{color:#236c9c;}'''
 doc=pymupdf.open()
 for i,(title,body,image) in enumerate(PAGES):
     p=doc.new_page(width=595.28,height=841.89)
     p.insert_text((42,27),f'BiDF-MTF | Research reconstruction',fontsize=8,color=(.3,.4,.5))
     p.draw_line((42,35),(553,35),color=(.7,.8,.85),width=.7)
-    # smaller diagrams leave ample space for explanatory paragraphs
+    # Original figures receive a full dedicated page, preserving readability.
     bottom=770
-    if image:
+    if image and image.startswith('@original:'):
+        no=image.split(':',1)[1]
+        p.insert_image(pymupdf.Rect(42,250,553,770),filename=str(R/INFO[no]['display_image']),keep_proportion=True)
+        bottom=239
+    elif image:
         rect=pymupdf.Rect(45,538,550,759)
         p.insert_image(rect,filename=str(R/'assets'/image),keep_proportion=True)
         bottom=528

@@ -1,0 +1,203 @@
+{
+  "meta": {
+    "task": "BiDF-MTF 原图独立静态核查：模型结构 / 正反向箭头 / 模块旁路 / 共享深度 / A-B-C 标签 / 公式 4-36",
+    "review_mode": "static visual inspection of extracted original figures, cross-checked against source PDF pages 43-56 and paper/main.tex; no file was modified",
+    "manuscript": "paper/main.tex",
+    "evidence_index": "evidence/thesis-figures.json",
+    "reviewed_at": "2026-12-10",
+    "scope_note": "Independent original-figure review. Main manuscript revisions address the identified issues; exact line numbers refer to the review snapshot."
+  },
+  "source_facts": {
+    "spaces": {
+      "I": "实体内部空间集：同一实体（或标题）内的词互相交互",
+      "E": "实体外部空间集（全局）：全部源词对交互，u ∈ 𝒳",
+      "G": "图结构空间集：拥有实体间存在三元组的词对，含反向关系 r_inv 与自环，一阶邻居"
+    },
+    "flow_definition": {
+      "forward": "图→文 生成流：GraphTransformer 编码 X，TextTransformer 以因果前缀解码并 attend 图记忆",
+      "backward": "文前缀→图节点状态 理解流：TextTransformer 编码 Y_<t（旁路图交叉注意力），GraphTransformer 以图节点为查询、前缀状态为键/值做交叉注意力，输出前缀条件图状态 D_t",
+      "not": "不是反向梯度、不是倒序生成、不是从文本抽取/重建新 KG"
+    },
+    "auxiliary_tasks": {
+      "A": "前缀已提及该实体（二分类）",
+      "B": "剩余参考文本仍将提及该实体（允许重复；非 coverage 历史累积抑制）",
+      "C": "下一输出位置即为该实体（二分类）",
+      "note": "无实体关系分类任务"
+    },
+    "formula_4_36": "α_copy = softmax(β·α_back_copy + α_forward_copy) ⊙ M_copy_mask；原文未写 mask 后重归一化，也未定义全遮蔽回退。",
+    "sharing_footnote": "原文脚注：双向两流共享的模型层并不一定完全相同；当 N_TextEnc ≠ N_TextDec 时，仅共享共同流经的低层参数。"
+  },
+  "figure_reviews": [
+    {
+      "id": "3-2",
+      "title": "Graph2seq 模型示意图",
+      "pdf_page": 34,
+      "printed_page": 22,
+      "display_image": "assets/thesis/fig-3-2.png",
+      "what_the_figure_shows": "李维图预处理 → 初始化层 → GAT 层（实体/关系/全局节点图例），图注意力特征与标题注意力特征拼接成语义特征；右侧 LSTM 解码器链，Emb 输入 <BOS>/y1/y2，α_copy 实体拷贝概率与 α_vocab 词汇概率分布相加得到 y3。",
+      "matches_source": "与第三章 Graph2seq 基线（GAT 编码器 + LSTM 解码器 + 拷贝机制）一致。",
+      "issues": [],
+      "interpretation_limit": "图中关系节点/全局节点的连边细节在提取栅格上不可完全辨识；不得据图推断 GAT 实现细节或拷贝粒度。"
+    },
+    {
+      "id": "4-3",
+      "title": "MTF 结构图",
+      "pdf_page": 43,
+      "printed_page": 31,
+      "display_image": "assets/thesis/fig-4-3.png",
+      "what_the_figure_shows": "左侧编码器：Internal Entity Attention / Graph Attention / External Entity Attention 三盒 → Add & Norm → Feature Fusion Layer → Add & Norm；右侧解码器：Self Multi-Head Attention → Cross Multi-Head Attention → Feed Forward；顶部 Softmax & Copy 输出概率。底部 Node Embedding / Text Embedding 各加 Positional Encoding。",
+      "matches_source": "三组注意力与正文 I / G / E 对应；解码器自注意力 + 编解码交叉注意力结构与 §4.2.2 一致。",
+      "issues": [
+        "“Feature Fusion Layer”对应公式 4-7 的拼接 + 投影，图中未画出拼接动作，仅以融合盒概括。"
+      ],
+      "interpretation_limit": "头数、维度、各分支残差/归一化走线不能从图中读出；以 evidence/thesis-hyperparameters.json 转录值为准，不从图推断。"
+    },
+    {
+      "id": "4-4",
+      "title": "MTF 空间集合转换示意图",
+      "pdf_page": 45,
+      "printed_page": 33,
+      "display_image": "assets/thesis/fig-4-4.png",
+      "what_the_figure_shows": "输入 h={h1,h2,h3}, t={t1,t2}, e={e1}。上排：实体内部空间集 I（h1-h2-h3 三角形、t1-t2 连线、e1 孤立）；中排：h 组与 t 组二部图连边、e1 孤立，标注“图结构空间集合 E”；下排：六个节点全连接团，标注“实体外部空间集合 G”。",
+      "matches_source": "正文 §4.2.1.2：I 内部、E 外部全局（全节点对）、G 图结构（三元组邻居）。",
+      "issues": [
+        "【已确认勘误】中排与下排的字母标注 E、G 互换：中排二部图邻居连边应为图结构空间集 G，下排全连接团应为实体外部空间集 E。",
+        "颜色与正文约定一致（正文 E 为蓝色、G 为金色；图中中排暖金色、下排蓝色），仅文字标注重错，颜色未错。"
+      ],
+      "interpretation_limit": "e1 在记号中对应标题词；其在 G/E 空间的连边以面板画法为准，不进一步推断边权。",
+      "errata_preservation_note": "保留原图与原提取件，勘误以文字记录，不覆盖、不重绘原图。"
+    },
+    {
+      "id": "4-5",
+      "title": "BiDF-MTF 整体结构图",
+      "pdf_page": 49,
+      "printed_page": 37,
+      "display_image": "assets/thesis/fig-4-5.png",
+      "what_the_figure_shows": "左白盒 GraphTransformer、右灰盒 TextTransformer；蓝线正向生成流，橙线反向理解流。左盒：MultiHead_IEG → Add&Norm → Graph Multi-Head Attention → Add&Norm → Feed Forward；右盒：Multi-Head → Add&Norm → Text Multi-Head Attention → Add&Norm → Feed Forward。中部 Text Encoder Embedding（橙，馈入左盒 Graph MHA）与 Graph Encoder Embedding（蓝，馈入右盒 Text MHA）。左上 Linear → Sigmoid → Graph Understanding Auxiliary Task；右上 Linear → Softmax & Copy。深度标注：左 N_GraphEnc×蓝 / N_GraphDec×橙，右 N_TextDec×蓝 / N_TextEnc×橙。",
+      "matches_source": "与 §4.3.1 两流角色、交叉注意力馈送方向、辅助任务头位置一致。",
+      "issues": [
+        "中部两盒命名为 “Text/Graph Encoder Embedding”，实际承载的是编码器隐藏状态 H_TextEnc / H_GraphEnc；原图术语把隐藏状态称作 embedding，属措辞不严谨。"
+      ],
+      "interpretation_limit": "图中没有画出权重共享的连线或绑定关系；哪些层参数共享、是否权重绑定，不能从本图推断，以正文脚注为准。"
+    },
+    {
+      "id": "4-6",
+      "title": "正向学习流（生成）流程图",
+      "pdf_page": 51,
+      "printed_page": 39,
+      "display_image": "assets/thesis/fig-4-6.png",
+      "what_the_figure_shows": "仅蓝线。左 GraphTransformer N_GraphEnc，右 TextTransformer N_TextDec；Graph Encoder Embedding 馈入右盒 Text MHA。右盒自注意力与 Text 交叉注意力处于通路。",
+      "matches_source": "与 §4.3.2 正向生成一致。",
+      "issues": [
+        "按 §4.3.2.1 脚注，正向 GraphEncoder 应旁路自身的 Graph Multi-Head Attention 子层；但左盒仍完整画出该子层盒，未用虚线/置灰/图例标注“旁路/停用”。侧路残差线在外观上与标准残差回路难以区分。"
+      ],
+      "interpretation_limit": "仅凭提取栅格无法断定该子层在正向通路中是被旁路还是仍前向计算；结构旁路结论须依据正文与脚注，不能由本图箭头单独证明。"
+    },
+    {
+      "id": "4-7",
+      "title": "反向学习流（理解）流程图",
+      "pdf_page": 54,
+      "printed_page": 42,
+      "display_image": "assets/thesis/fig-4-7.png",
+      "what_the_figure_shows": "仅橙线。右 TextTransformer N_TextEnc，左 GraphTransformer N_GraphDec；Text Encoder Embedding 馈入左盒 Graph MHA。顶部 Linear → Sigmoid → 辅助任务。",
+      "matches_source": "与 §4.3.3 反向理解一致：前缀编码后由图侧交叉注意力解码节点状态。",
+      "issues": [
+        "按 §4.3.3.1，反向 TextEncoder 应旁路 Text Multi-Head Attention 子层；右盒仍画出该子层盒，同样没有旁路/停用的显式标记。"
+      ],
+      "interpretation_limit": "同 4-6：旁路与否不能由栅格箭头单独判定；前缀只取已生成部分、未来参考文本仅用于构造标签这一约束来自正文，图中未显式画出因果掩码。"
+    },
+    {
+      "id": "4-8",
+      "title": "反向内容理解示例图",
+      "pdf_page": 55,
+      "printed_page": 43,
+      "display_image": "assets/thesis/fig-4-8.png",
+      "what_the_figure_shows": "(a) 子图 CRF Model / Event Detection / SemEval 2011 Task 11 / HMM Models；(b) 前缀 “<BOS> We present a CRF Model for Event Detection . We evaluate ...”；(c) 表格三列 Has Been Visited / Will Be Visited / Next Word Probabilities，四行取值：CRF Model 1/1/1；Event Detection 1/0/0；SemEval 2011 Task 11 0/1/0；HMM Models 0/1/0。",
+      "matches_source": "逐格核对 §4.3.3.2  prose：A 列未提及的 SemEval、HMM 为 0 其余为 1；B 列 Event Detection 为 0 其余为 1；C 列仅 CRF Model 为 1，全部一致。",
+      "issues": [
+        "第三列表头 “Next Word Probabilities” 与任务 (c) 实体级 0/1 标签不符；图中格子是二分类标签而非词概率，原图表头措辞易误读为词级概率。",
+        "A/B 列英文 “Has Been Visited / Will Be Visited” 是中文“已提及/未来提及”的意译，未标注实体粒度。"
+      ],
+      "interpretation_limit": "C 列选中前缀中已出现的 CRF Model；这是允许重复提及的样例还是标注偶然，原图与正文未解释，不能擅自定性为标注错误。"
+    },
+    {
+      "id": "4-9",
+      "title": "BiDF-MTF 推断阶段拷贝机制示意图",
+      "pdf_page": 56,
+      "printed_page": 44,
+      "display_image": "assets/thesis/fig-4-9.png",
+      "what_the_figure_shows": "α_back_copy（绿）经 β 缩放，与 α_forward_copy（蓝）进入 ⊕ 融合；再经 M_copy_mask 遮掩矩阵得到最终实体拷贝概率柱状图。",
+      "matches_source": "与公式 4-36 的 β·反向 + 正向、掩码作用顺序一致。",
+      "issues": [
+        "图中未表现掩码后的重归一化，也未表现全部位置被遮蔽时的回退分支（原文公式同样未定义）。",
+        "融合发生在概率空间还是 logit 空间，图中柱状外观无法判定；须以原文公式文字为准。"
+      ],
+      "interpretation_limit": "0.5 掩码阈值来自正文实验设置，图中未画出；不能从图推断阈值或温度。"
+    }
+  ],
+  "manuscript_corrections": [
+    {
+      "location": "paper/main.tex L59（Sharing 句）",
+      "issue": "现写法 “the same graph and text self-attention/feed-forward parameters operate in both roles” 把参数共享说成同参数全角色绑定；超出原文脚注范围。",
+      "evidence": "原文脚注①：双向共享层不一定完全相同，N_TextEnc ≠ N_TextDec 时仅共享共同流经的低层参数。",
+      "suggestion": "改为：自注意力/前馈参数在共同低层上共享；角色专属深层不绑定；层数不一致时以脚注口径说明，不宣称全层权重绑定。"
+    },
+    {
+      "location": "paper/main.tex L67（z^C 定义）",
+      "issue": "应保持“下一输出位置是否为该实体”的实体级标签语义；不要沿用原图 4-8 表头 “Next Word Probabilities” 的词级概率措辞。",
+      "evidence": "原文子任务 (c) 为实体二分类；图中第三列实为 0/1 标签。",
+      "suggestion": "正文统一称 next-entity indicator；若引用原图表头，加注其为标签列而非概率输出。"
+    },
+    {
+      "location": "paper/main.tex 引用原图 4-4 处",
+      "issue": "若稿件提及原始空间集合图，需附带 4-4 的 E/G 标注重叠勘误；红绘 assets/multi-space.png 已采用正确映射（I 内部 / E 全局 / G 图结构），不要把原图错标带入红绘图或正文。",
+      "evidence": "本核查 figure 4-4 已确认中排应为 G、下排应为 E。",
+      "suggestion": "在图注或勘误段注明：原图中排/下排字母标签互换，以正文空间定义为准。"
+    },
+    {
+      "location": "paper/main.tex L53 / L59（旁路表述）",
+      "issue": "正文已正确写出旁路，但不宜表述为“原图清楚画出了旁路”；原图 4-6/4-7 仍保留被旁路子层盒且无停用标记。",
+      "evidence": "见 4-6、4-7 审查记录。",
+      "suggestion": "旁路依据正文脚注陈述；图注说明原图保留了子层盒，未显式标记停用。"
+    }
+  ],
+  "original_figure_errata": [
+    {
+      "figure": "4-4",
+      "severity": "confirmed",
+      "error": "中排标注“图结构空间集合 E”、下排标注“实体外部空间集合 G”，字母 E/G 互换。",
+      "correct_mapping": "中排二部图邻居连边 = 图结构空间集 G；下排全连接团 = 实体外部空间集 E；上排 = 内部空间集 I。",
+      "color_note": "颜色未反：中排暖色对应正文 G 的金色约定，下排蓝色对应正文 E 的蓝色约定。",
+      "preserve": "保留提取原图与 softmask，仅作文字勘误记录，不回改图像文件。"
+    },
+    {
+      "figure": "4-8",
+      "severity": "minor",
+      "error": "第三列表头 “Next Word Probabilities” 与实体二分类标签不符；列内为 0/1 标签。",
+      "correct_mapping": "第三列 = 子任务 (c) 下一实体指示标签。"
+    },
+    {
+      "figure": "4-5",
+      "severity": "minor",
+      "error": "中部 “Text/Graph Encoder Embedding” 命名把编码器隐藏状态称作 embedding。",
+      "correct_mapping": "对应 H_TextEnc / H_GraphEnc 隐藏状态，非输入嵌入。"
+    }
+  ],
+  "do_not_infer": [
+    "不能仅凭 4-6/4-7 栅格箭头判定被旁路子层在前向/反向通路中是否仍参与计算；旁路结论以正文与脚注为准。",
+    "不能从 4-5 图推断权重绑定范围或跨流共享的具体层号；共享范围以脚注“共同低层”为准。",
+    "各空间头数、维度、层数不从图中读取；以 evidence/thesis-hyperparameters.json 转录的历史配置为准，且该配置未被复跑认证。",
+    "4-9 融合空间（概率 / logit）、掩码阈值、温度不能从柱状图外观推断；阈值 0.5 来自正文。",
+    "实体词跨度 / BPE 对齐、别名、代词、部分提及与填充位置的损失掩码，原图与正文均未完整规定，不得补写为既定实现。",
+    "4-8 中 C 列重复选中 CRF Model 的含义，原图未解释；不得擅自判为标注错误或刻意重复设计。",
+    "公式 4-36 全遮蔽回退行为、mask 后是否重归一化，原文未定义；不得替原作者补写既有行为。"
+  ],
+  "verified_consistent": [
+    "三空间定义 I/E/G 与正文公式 4-9/4-11/4-13 一致；4-3 三盒顺序 Internal / Graph / External 与之一致。",
+    "4-5 两流角色互换（图侧/文侧模块在正反向中换角色）与 §4.3.1 一致；蓝正向、橙反向图例清楚。",
+    "4-6 图编码→文解码馈送方向、4-7 前缀编码→图节点解码馈送方向，与正文交叉注意力键值来源一致。",
+    "4-8 A/B/C 全部 12 个标签取值与 §4.3.3.2 prose 逐一相符。",
+    "4-9 融合输入（β·反向 + 正向）与掩码作用顺序与公式 4-36 显示式一致。",
+    "辅助任务为三个实体二分类，各图与正文均未出现实体关系分类头。"
+  ]
+}
