@@ -1,0 +1,16 @@
+{
+  "status": "transcribed historical configuration; not a runnable certified original config",
+  "source": "Supplied thesis PDF pages 61-62, printed pages 49-50, section 5.1.2",
+  "runtime_reported": {"python":"3.7","pytorch":"1.7.1","pyg":"1.3.1","subword_nmt":"0.3.6","gpu":"GeForce RTX 3090 24GB","framework":"OpenNMT"},
+  "agenda_mtf": {"embedding_dim":512,"decoder_hidden_dim":512,"encoder_hidden_dim":448,"heads_internal":3,"heads_global":5,"heads_graph":8,"decoder_heads":8,"ffn_dim":2048,"encoder_layers":6,"decoder_layers":6,"epochs":30,"batch_size":24,"warmup_reported":16000,"dropout":0.3,"beam_size":5,"max_output_length":430,"post_bpe_vocabulary_size":19941},
+  "webnlg_mtf": {"embedding_dim":256,"decoder_hidden_dim":256,"encoder_hidden_dim":256,"heads_internal":1,"heads_global":3,"heads_graph":4,"decoder_heads":4,"ffn_dim":1024,"encoder_layers":4,"decoder_layers":2,"epochs":15,"batch_size":24,"warmup_reported":8000,"dropout":0.4,"beam_size":3,"max_output_length":100,"post_bpe_vocabulary_size":1948},
+  "optimizer_reported": {"name":"Adam","lr_or_noam_factor_in_thesis":0.5,"beta1":0.9,"beta2":0.98,"schedule":"warmup + Noam","label_smoothing":0.1},
+  "bidf_adjustments": {"graph_and_text_reverse_layers":"same count as forward","batch_size":16,"aux_loss_weight":0.15,"aux_warmup_steps":15000,"backward_copy_beta":0.4,"future_threshold":0.5,"gradient_accumulation_steps":4,"aux_updates_text_side":false,"prefix_sampling":"random prefixes","agenda_max_sampled_prefix_length":200,"webnlg_max_sampled_prefix_length":"no stated limit"},
+  "uncertainties": [
+    "AGENDA encoder width 448 with 16 total heads needs an explicit head-width/projection contract; the original implementation is unavailable.",
+    "0.5 should not be reused blindly as a constant Adam learning rate; exact OpenNMT Noam factor and step convention need the original config.",
+    "The thesis says warmup epochs in part of the prose but elsewhere steps; treat the stated warmup values as reported and verify original scheduler.",
+    "Entity-span vs token/BPE labels, partial mentions, alias handling and padded loss masking are not fully specified.",
+    "Dataset table sizes and vocabularies differ before/after preprocessing; record exact downloaded version, split and preprocessing hashes in a new run."
+  ]
+}

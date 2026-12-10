@@ -1,0 +1,121 @@
+{
+  "project": "bidf-mtf",
+  "record_version": "0.1.0",
+  "generated_at": "2026-12-10",
+  "scope": "Reference reconstruction and integrated acceptance checks. Historical benchmark values are not independently reproduced.",
+  "paper": {
+    "title": "Text Generation from Knowledge Graph with Bi-Directional Flow for Multi-Spatial Interactive Transformers with Fine-Grained Modeling (BiDF-MTF)",
+    "date": "2021-11-23",
+    "original_code_or_weights_found": false
+  },
+  "environment": {
+    "python": "3.11.15",
+    "torch": "2.15.0",
+    "numpy": "2.4.6",
+    "pytest": "9.2.0",
+    "platform": "macOS-15.6.1-arm64-arm-64bit",
+    "arch": "arm64",
+    "device_used": "cpu",
+    "virtualenv": ".venv at project root, fresh editable install validated"
+  },
+  "dataset": {
+    "path": "data/toy.jsonl",
+    "records": 48,
+    "vocab_size": 36,
+    "relations": [
+      "PART-OF",
+      "CONJUNCTION",
+      "USED-FOR"
+    ],
+    "avg_text_len": 9.56,
+    "note": "Synthetic closed-vocabulary toy set; not AGENDA or WebNLG."
+  },
+  "model_config": {
+    "d_model": 64,
+    "d_ff": 128,
+    "n_heads_i": 2,
+    "n_heads_e": 2,
+    "n_heads_g": 2,
+    "n_text_heads": 2,
+    "n_graph_layers": 2,
+    "n_text_layers": 2,
+    "dropout": 0.1,
+    "beta_back": 0.4,
+    "mask_threshold": 0.5,
+    "aux_weight": 0.15,
+    "aux_detach_text": true,
+    "label_mode": "span",
+    "parameter_count": 272388
+  },
+  "commands": [
+    "python3.11 -m venv .venv",
+    ".venv/bin/pip install -r requirements.txt",
+    "python scripts/make_toy_data.py --out data/toy.jsonl --n 48",
+    "PYTHONPATH=. .venv/bin/python -m bidf_mtf.train --data data/toy.jsonl --output-dir runs/acceptance --epochs 30 --batch-size 4 --lr 1e-3 --label-mode span",
+    "PYTHONPATH=. .venv/bin/python -m bidf_mtf.generate --checkpoint runs/acceptance/checkpoint.pt --data data/toy.jsonl --index 0 --max-len 14",
+    "PYTHONPATH=. .venv/bin/python -m pytest tests/ -q"
+  ],
+  "training_smoke": {
+    "epochs": 30,
+    "batch_size": 4,
+    "optimizer": "Adam lr=1e-3",
+    "first_epoch_gen_loss": 3.098492,
+    "last_epoch_gen_loss": 0.05919,
+    "first_epoch_aux_loss": 0.644131,
+    "last_epoch_aux_loss": 0.22677,
+    "elapsed_sec": 5.53,
+    "interpretation": "Generation NLL decreases over the toy run, confirming real gradients flow through the forward copy+vocab mixture and the reverse aux heads. This is a code-path sanity check, not a benchmark result."
+  },
+  "tests": {
+    "command": "PYTHONPATH=. .venv/bin/python -m pytest tests/ -q",
+    "result": "33 passed in 4.32s (fresh project-local environment)",
+    "properties_covered": [
+      "final copy+vocab distribution rows sum to 1",
+      "vocab and node copy distributions normalized",
+      "repeated surface words sum copy mass via scatter_add",
+      "padding nodes carry no copy mass",
+      "reverse aux flow ignores corrupted teacher-forced future (no future leakage)",
+      "prefix encoder is causal",
+      "span-mode contiguous A/B labels; token-mode any-hit variant",
+      "shared-word entity overlap distinguished in span mode",
+      "B allows duplicate future mentions",
+      "C fires on entity initial/internal surface token; C is not relation classification",
+      "UNK never matches",
+      "full-mask copy fallback keeps a valid renormalized distribution",
+      "partial mask zeroes masked nodes",
+      "single shared Graph/Text layer instances reused by both flows",
+      "aux gradient skipped on text side when detached; flows when full-gradient",
+      "padding does not change valid node representations",
+      "internal mask respects entity spans",
+      "entity pooling matches manual mean",
+      "graph mask excludes padding",
+      "real-gradient toy training loss decreases"
+    ]
+  },
+  "generation_sample": {
+    "index": 0,
+    "reference": "event model and error score help whisper detection .",
+    "generated": "event model and error score help whisper detection .",
+    "fallback_steps": 2,
+    "note": "Training-set toy example, not held-out evaluation. Exact surface match does not establish generalization."
+  },
+  "label_rules": {
+    "default_mode": "span",
+    "A": "contiguous entity surface span occurs in prefix y[:k]",
+    "B": "contiguous entity surface span occurs in remaining future y[k:], including next token; repeated mentions allowed",
+    "C": "next token y[k] hits any entity surface token (including first token / boundary start); not relation classification",
+    "token_variant": "--label-mode token: A/B fire on any surface token hit without requiring the full span; weaker diagnostic",
+    "unknown_token": "UNK never counts as a surface match"
+  },
+  "known_deviations": "See DEVIATIONS.md. Beam search, BPE vocabulary, Noam schedule, per-relation value matrices and AGENDA/WebNLG evaluation are out of scope for this round.",
+  "license_status": "All Rights Reserved; open-license choice pending the owner's decision.",
+  "acceptance_repairs": [
+    "teacher forcing EOS input sees final reference token",
+    "B includes next token",
+    "probability-add fusion matches documentation",
+    "title excluded from copy but remains attention memory",
+    "all-mask fallback considers only valid entity nodes",
+    "incomplete gradient accumulation groups stepped",
+    "unknown does not shorten span"
+  ]
+}

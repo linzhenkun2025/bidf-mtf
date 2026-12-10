@@ -1,0 +1,282 @@
+{
+  "meta": {
+    "topic": "个人作者向 arXiv 发布计算机科学/机器学习预印本的投稿政策可行性研究（仅政策，不含论文内容与代码审查）",
+    "access_date": "2026-12-10",
+    "timezone": "Asia/Shanghai",
+    "scope_note": "本研究只核实投稿政策与流程；未实际注册账号、未提交任何稿件。所有结论以 arXiv 官方帮助/政策页面为准，提交前应再次核对官方页面与提交系统内提示。"
+  },
+  "summary": {
+    "conclusion": "个人作者（含无当前学术机构、或整理旧毕业论文的作者）可以向 arXiv 投稿，arXiv 对作者身份不设硬性机构门槛，投稿本身免费。但存在三道前置约束：必须注册账号；首次向某分类投稿时可能被要求获得该领域已活跃 arXiv 作者的 endorsement（背书）；稿件须通过内容审核（moderation，非同行评审）。对 CS/ML 方向，最低阻碍路径是：准备可本地编译的 LaTeX 源稿 → 注册账号并验证邮箱 → 若被要求则联系导师/领域熟人取得 endorsement → 选择 cs.LG/stat.ML 等主分类 → 在线提交并等待审核公告。不能保证一定被接收、不能保证 endorsement 顺利、不能保证上线时间，且稿件一旦公告即成为永久记录，不可整体删除。",
+    "feasibility_for_individual_authors": "可行但非无障碍：arXiv 是面向科研共同体的开放 moderated repository；机构邮箱/既往发表记录可能带来自动背书，个人作者在首次投稿时更可能被要求人工背书。",
+    "arxiv_nature": "arXiv 是预印本托管与分发平台，不是同行评审期刊；稿件以“as is”方式呈现，arXiv 不担保其假设、方法、结果或结论。",
+    "fee": "对作者免费，无投稿费；稿件上线后由 arXiv 通过 DataCite 自动分配 DOI，作者无需付费。"
+  },
+  "requirements": [
+    {
+      "item": "账号注册",
+      "official_rule": "只能接受已注册作者投稿。注册需提供邮箱、唯一用户名、密码（至少 8 位且含非字母字符）、姓名、机构/组织、拟投分类；邮箱需验证。每人只能有一个 arXiv 账号；身份与所属机构必须真实，冒名或虚假挂靠可导致立即永久封禁。ORCID 绑定为推荐项，用于关联学术记录。",
+      "must_have": ["可接收验证邮件的邮箱", "本人真实姓名", "拟投的主分类意向", "（推荐）ORCID"],
+      "source_urls": [
+        "https://info.arxiv.org/help/registerhelp.html",
+        "https://info.arxiv.org/help/policies/identity_and_affiliation.html"
+      ]
+    },
+    {
+      "item": "机构/挂靠要求",
+      "official_rule": "没有强制要求必须隶属于高校或研究所。注册时填写的挂靠应具有通常意义上的当前性（如实际在场、资助、邮箱后缀等）；鼓励有机构邮箱的账号关联机构邮箱以加快背书流程。禁止虚构身份或机构。",
+      "must_have": ["如实填写当前可成立的挂靠信息；无机构时可留个人情况，但需理解这可能影响自动背书判定"],
+      "source_urls": [
+        "https://info.arxiv.org/help/endorsement.html",
+        "https://info.arxiv.org/help/policies/identity_and_affiliation.html"
+      ]
+    },
+    {
+      "item": "Endorsement（背书）",
+      "official_rule": "首次向某个分类投稿前，arXiv 可能要求该投稿人获得该 endorsement domain 内至少一名已有活跃 arXiv 作者的正面背书。arXiv 可能根据学科主题、既往投稿、学术挂靠给予自动背书；知名学术机构/研究设施作者通常更易自动通过。需要人工背书时，最佳人选是本人认识且熟悉该领域的人（如导师、同系教授）；也可在领域相关论文摘要页底部点击 “Which of these authors are endorsers?” 查找合格背书人，随附稿件副本请求。不得向大量潜在背书人群发，也不得反复骚扰同一人。背书不是同行评审，背书人只需判断稿件是否适合该领域。背书可被 arXiv 撤销。",
+      "must_have": ["若系统要求：一名同领域、在近 3 个月至 5 年内有 arXiv 论文且本人账号为作者的背书人", "供背书人审阅的稿件副本", "六字符 endorsement code（按系统流程获取）"],
+      "source_urls": ["https://info.arxiv.org/help/endorsement.html"]
+    },
+    {
+      "item": "稿件格式与来源文件",
+      "official_rule": "接受格式按优先级：(La)TeX / AMS(La)TeX / PDFLaTeX 源 > PDF > 含 JPEG/PNG/GIF 图片的 HTML。不接受 dvi、PS，不接受由 TeX/LaTeX 源码导出后回传的 PDF（特例逐案审批），不接受扫描件。PDF 提交必须机器可读、嵌入全部字体、使用轮廓字体（非 Type3 位图字体）、不得内嵌 JavaScript；PDF 提交不支持 ancillary 附件。TeX 源打包为 tar/zip，文件名仅允许 a-z A-Z 0-9 _ + - . , = ，大小写敏感；需附带全部图片，不得缺图外链；提交前应在本地编译通过并在提交流程中预览 PDF。BibTeX/Biber 需附 .bib 或匹配主文件名的 .bbl；makeindex 需附 .ind；术语表需附 .gls/.nls。不要附带 .aux/.log/.toc/.dvi/.pdf 等中间产物、未用图片、期刊模板、审稿信。",
+      "must_have": ["主 .tex 文件（含 \\documentclass）", "全部图片文件（PDFLaTeX：pdf/jpg/png；LaTeX DVI 模式：ps/eps）", "参考文献 .bib 或 .bbl", "自定义宏/样式文件（arXiv 仅提供 TeX Live 内包）", "打包为 .zip 或 .tar.gz（多文件时）"],
+      "source_urls": [
+        "https://info.arxiv.org/help/submit/index.html",
+        "https://info.arxiv.org/help/submit_tex.html",
+        "https://info.arxiv.org/help/submit_pdf.html",
+        "https://info.arxiv.org/help/policies/format_requirements.html",
+        "https://info.arxiv.org/help/faq/whytex.html"
+      ]
+    },
+    {
+      "item": "附件（数据/代码/补充图片）",
+      "official_rule": "arXiv 主要是论文存档分发服务，附件设施有限。附件仅用于支撑研究论文，放在提交包根目录的 anc/ 子目录；附件随某个论文版本存档，不能独立于版本修改；附件目录内的全文不会被检索；PDF 提交不支持附件。大段代码、数据、表格建议放附件而非塞进正文。",
+      "must_have": ["可选：anc/ 目录内的数据、代码、大图/动画", "注意：代码/数据的长期托管仍以外部公开仓库更合适"],
+      "source_urls": [
+        "https://info.arxiv.org/help/ancillary_files.html",
+        "https://info.arxiv.org/help/datasets.html"
+      ]
+    },
+    {
+      "item": "作者身份、署名与提交权限",
+      "official_rule": "不接受匿名投稿；metadata 中必须列出全部作者（不得用 et al. 截断），姓名格式 Firstname Lastname，不含头衔/学位后缀；挂靠放括号内。提交人须确保所有合著者同意投稿并代表他们签署协议；提交人保证对第三方材料有使用权、引用规范、不侵犯版权。第三方/代理投稿需事先联系 arXiv 管理方获批，普通作者应自行投稿。生成式 AI 语言工具不得列为作者；重要使用情况需在文中按方法学惯例说明。",
+      "must_have": ["全部合著者知情同意", "准确的作者名单与挂靠", "对文中第三方图片/引文的使用权限"],
+      "source_urls": [
+        "https://info.arxiv.org/help/prep.html",
+        "https://info.arxiv.org/help/policies/submission_agreement.html",
+        "https://info.arxiv.org/help/third_party_submission.html",
+        "https://info.arxiv.org/help/moderation/index.html"
+      ]
+    },
+    {
+      "item": "版权与许可证",
+      "official_rule": "投稿人必须授予 arXiv 非排他、永久、不可撤销、免许可费的分发许可，并证明自己有权授予。可选许可证：arXiv 非排他分发许可 1.0；CC BY 4.0；CC BY-SA 4.0；CC BY-NC-SA 4.0；CC BY-NC-ND 4.0；CC0 1.0。元数据（标题/作者/摘要等）按 CC0 1.0 处理。许可证在投稿时授予后不可撤销；已公告文章不会为配合某期刊政策而下架。不得在 metadata 中放版权声明；正文首页可放不损害 arXiv 再分发许可的版权说明。来自出版商网站的 PDF 通常不能接受，除非有 blanket 协议；不得包含审稿人意见等他人版权材料。",
+      "must_have": ["选定一种许可证", "确认稿件不存在与该许可冲突的在先合同", "确认自己有权代全体作者授予许可"],
+      "source_urls": [
+        "https://info.arxiv.org/help/license/index.html",
+        "https://info.arxiv.org/help/policies/submission_agreement.html"
+      ]
+    },
+    {
+      "item": "分类（categories）",
+      "official_rule": "每篇稿件有且仅有一个主分类，可加一个或多个 cross-list；分类决定公告订阅范围。CS/ML 常见可选：cs.LG（机器学习，含 ML 应用）、stat.ML（统计导向的 ML）、cs.AI（人工智能其他方向）、cs.CL（计算语言/NLP）、cs.MA（多智能体系统）、cs.NE（神经与进化计算）、eess.SP/eess.IV/eess.SY 等。cs 归档可填可选 ACM-class。 moderators 可调整分类或移除不当 cross-list。",
+      "must_have": ["一个与内容最匹配的主分类", "可选：1 个或多个相关 cross-list"],
+      "source_urls": [
+        "https://arxiv.org/category_taxonomy",
+        "https://info.arxiv.org/help/prep.html",
+        "https://info.arxiv.org/help/moderation/index.html"
+      ]
+    },
+    {
+      "item": "审核（moderation）与时间",
+      "official_rule": "所有投稿均经 moderated 审核，核实相关性、学术价值与格式；审核不是同行评审，moderators 不提供修改意见。质量检查通常需 1–4 天，有时更久；有问题会邮件通知作者，公开上线时也会邮件通知。公告按美国东部时间排期（周五、周六无公告）：周一 14:00–周二 14:00 收件 → 周二 20:00 公告；周二 14:00–周三 14:00 → 周三 20:00 公告；周三 14:00–周四 14:00 → 周四 20:00 公告；周四 14:00–周五 14:00 → 周日 20:00 公告；周五 14:00–周一 14:00 → 周一 20:00 公告。注意周四 14:00 后至周五 14:00 提交的稿件顺延至周日公告，并非当日晚间公告。arXiv ID 在公告时自动分配，无法提前提供，也不能回溯日期。投稿速率限制：每位作者每月最多 2 篇新投稿，活跃投稿上限 3 篇；第 5 版之后每周限 1 次替换。可对拒绝或分类提出申诉，但申诉决定为终局。",
+      "must_have": ["预留至少数日至一周以上的审核缓冲", "可联系到的通知邮箱", "接受被拒/被改分类的可能"],
+      "source_urls": [
+        "https://info.arxiv.org/help/moderation/index.html",
+        "https://info.arxiv.org/help/availability.html",
+        "https://info.arxiv.org/help/submit/index.html"
+      ]
+    },
+    {
+      "item": "费用",
+      "official_rule": "投稿对作者免费，无投稿费/版面费；arXiv 由 Simons Foundation International、成员机构与捐赠者资助。上线稿件自动获配 DataCite DOI（形式如 10.48550/arXiv.YYMM.NNNNN），作者无需付费。",
+      "must_have": ["无费用项；无需准备付款信息"],
+      "source_urls": [
+        "https://info.arxiv.org/about/index.html",
+        "https://info.arxiv.org/help/prep.html"
+      ]
+    },
+    {
+      "item": "与 GitHub / 外部代码仓库的关系",
+      "official_rule": "arXiv 不要求、也不托管 GitHub 仓库；GitHub 不是投稿前置条件。代码/数据两种官方途径：(1) 作为 ancillary files 打入 anc/ 目录（仅 TeX 源提交支持）；(2) 在正文或 Comments 元数据中给出公开可解析的仓库链接——格式政策要求代码/数据集链接必须指向可公开访问的仓库。arXivLabs 的 Code 标签属于第三方联动展示，不是投稿要求。",
+      "must_have": ["若引用代码：公开可访问、链接有效的仓库 URL", "若随稿附代码：放入 anc/ 目录并确保包内路径自洽"],
+      "source_urls": [
+        "https://info.arxiv.org/help/policies/format_requirements.html",
+        "https://info.arxiv.org/help/ancillary_files.html",
+        "https://info.arxiv.org/help/prep.html"
+      ]
+    },
+    {
+      "item": "旧毕业论文/学位论文转预印本的注意事项",
+      "official_rule": "学位论文属于可接受内容类型之一，但与其他稿件同标准：须有新颖结果、对专业研究者有合理兴趣；本科/硕士阶段作者投稿前应先咨询导师。通常不接受：课程作业、本科/高中研究、研究计划、海报、幻灯片、摘要-only、极短稿、未经实质性修订的稿件。版权权限须自行核实：学位论文的版权可能归学校或受学校仓储协议约束；投稿人必须有权授予 arXiv 许可；全体合著者同意投稿是必要条件，导师咨询仅为本科/硕士作者的推荐步骤，arXiv 政策并不要求导师一律强制签字或审批；不得在无权限情况下回传学校或出版商版本 PDF。既往是否正式发表不保证被接收。稿件公告后不能整体移除，只能以 withdrawal 标注撤回。",
+      "must_have": ["确认对学位论文享有或已获授权再分发的权利", "全体合著者同意投稿（必要条件）", "（推荐）本科/硕士作者投稿前咨询导师；政策不要求导师强制签字或审批", "将学位论文改写为自包含、有明确研究贡献的论文形态", "排查学校学位论文库合同是否限制公开分发"],
+      "source_urls": [
+        "https://info.arxiv.org/help/policies/content-types.html",
+        "https://info.arxiv.org/help/license/index.html",
+        "https://info.arxiv.org/help/moderation/index.html",
+        "https://info.arxiv.org/help/withdraw.html"
+      ]
+    }
+  ],
+  "workflow": {
+    "lowest_friction_path": [
+      "1. 稿件定稿：优先整理为可本地编译的 LaTeX 源（主 .tex + 图片 + .bib/.bbl + 必要宏包），清理中间产物与冗余文件；确认无内嵌 JavaScript、无扫描件、字体嵌入正常。",
+      "2. 权利自查：取得全体合著者对投稿的同意（必要条件）；若为本科/硕士阶段工作，建议先咨询导师（仅推荐，非强制签字）；核实旧毕业论文不存在与公开预印本冲突的学校或出版商合同；选定一种投稿许可证。",
+      "3. 注册账号：访问 arXiv 注册表单，填邮箱、用户名、密码、姓名、机构（如实）、拟投分类，完成邮箱验证；可选绑定 ORCID。",
+      "4. 解决背书：提交流程中若系统判定需 endorsement，先找导师或同领域熟人；备选在相关 arXiv 论文页查找合格 endorser，附稿件副本礼貌请求，不群发。",
+      "5. 选择分类：按内容选主分类（ML 方法/应用优先 cs.LG，统计理论导向选 stat.ML，NLP 选 cs.CL，多智能体选 cs.MA 等），必要时加 cross-list。",
+      "6. 在线提交：用户页 START NEW SUBMISSION → 上传 zip/tar.gz → Check Files 确认编译器与顶层 tex 文件 → 预览编译 PDF → 填写标题、作者、摘要（≤1920 字符，纯 ASCII）、Comments、分类 → 选许可证并同意 Submittal Agreement → 提交。",
+      "7. 等待审核与公告：留意审核邮件；通过后按东部时间排期公告，公告邮件与账号仪表盘出现 arXiv ID 与自动 DOI。",
+      "8. 上线后维护：勘误用 replace 生成新版本（不要新建重复稿件）；日后正式发表再补 journal-ref/DOI。"
+    ],
+    "typical_timing": "审核 QA 1–4 天或更久；公告于周日至周四 20:00（美东）发布，周五、周六无公告；周四 14:00–周五 14:00 收件顺延至周日公告；ID 在公告时分配。",
+    "metadata_checklist": {
+      "required": ["标题（无全大写、无 Unicode 特殊字符）", "全部作者姓名与挂靠", "摘要（≤1920 字符，不含 “Abstract” 字样）", "主分类"],
+      "optional": ["Comments（页数/图数/语言/代码链接/投稿会议信息）", "cross-list 分类", "ACM-class（cs）", "Report-no（机构编号，若有）", "Journal-ref / DOI（仅已正式发表时填）"]
+    }
+  },
+  "caveats": [
+    "不保证接收：moderation 可自行决定拒绝、改分类或移除；即使已被期刊接收/发表，arXiv 仍可能拒绝。审核不是同行评审，arXiv 不为稿件内容背书。",
+    "不保证 endorsement：无机构邮箱、无既往 arXiv 记录的个人作者首次投稿可能被要求人工背书；找不到合格背书人则无法向该分类投稿，且不能绕过系统自行开通。",
+    "不保证上线时间：1–4 天为参考区间，复杂情况可更久；公告受排期、节假日、deferred mailing 影响。",
+    "不能提前获得 arXiv ID 或 DOI；ID 不能回溯日期，可能与实际投稿月份不同。",
+    "不可整体删除：稿件一旦公告即进入永久学术记录；不会为配合禁止预印本的期刊而下架，许可不可撤销；只能提交 withdrawal 标注关切。",
+    "版权风险自担：arXiv 不预先审查你是否有权提交；若误用学校/出版商/第三方版权材料，可能被撤回并影响账号。",
+    "旧毕业论文并非自动可发：学位论文须达到新颖性与专业兴趣标准；课程项目、本科/高中研究、计划稿、海报、幻灯片、纯摘要通常不被接受；本科/硕士作者应先咨询导师。",
+    "代码托管不依赖 arXiv：ancillary 附件随版本存档且不独立更新，长期代码版本管理仍应放在公开外部仓库；链接必须可公开解析。",
+    "格式被退回的常见原因：图片格式混用、缺自定义样式/宏、图片路径或大小写不匹配、缺 .bbl/.ind、PDF 由 LaTeX 回传、扫描/位图 PDF、内嵌 JavaScript、非嵌入字体。",
+    "政策时效：本结论依据 2026-12-10 访问的官方页面；arXiv 政策（如速率限制、许可证清单、非英文投稿规则）可能调整，正式提交前以官方帮助页面与提交系统内实时提示为准。"
+  ],
+  "sources": [
+    {
+      "topic": "arXiv 帮助总目录",
+      "url": "https://arxiv.org/help",
+      "access_date": "2026-12-10"
+    },
+    {
+      "topic": "作者注册指引",
+      "url": "https://info.arxiv.org/help/registerhelp.html",
+      "access_date": "2026-12-10"
+    },
+    {
+      "topic": "身份、挂靠与注册政策",
+      "url": "https://info.arxiv.org/help/policies/identity_and_affiliation.html",
+      "access_date": "2026-12-10"
+    },
+    {
+      "topic": "Endorsement 背书系统",
+      "url": "https://info.arxiv.org/help/endorsement.html",
+      "access_date": "2026-12-10"
+    },
+    {
+      "topic": "投稿概览与格式指南",
+      "url": "https://info.arxiv.org/help/submit/index.html",
+      "access_date": "2026-12-10"
+    },
+    {
+      "topic": "TeX/LaTeX 源提交要求",
+      "url": "https://info.arxiv.org/help/submit_tex.html",
+      "access_date": "2026-12-10"
+    },
+    {
+      "topic": "PDF 提交要求",
+      "url": "https://info.arxiv.org/help/submit_pdf.html",
+      "access_date": "2026-12-10"
+    },
+    {
+      "topic": "格式要求政策",
+      "url": "https://info.arxiv.org/help/policies/format_requirements.html",
+      "access_date": "2026-12-10"
+    },
+    {
+      "topic": "为何要求提交 TeX 源",
+      "url": "https://info.arxiv.org/help/faq/whytex.html",
+      "access_date": "2026-12-10"
+    },
+    {
+      "topic": "附件（数据/代码/图片）",
+      "url": "https://info.arxiv.org/help/ancillary_files.html",
+      "access_date": "2026-12-10"
+    },
+    {
+      "topic": "数据集支持说明",
+      "url": "https://info.arxiv.org/help/datasets.html",
+      "access_date": "2026-12-10"
+    },
+    {
+      "topic": "元数据字段（标题/作者/摘要/分类等）",
+      "url": "https://info.arxiv.org/help/prep.html",
+      "access_date": "2026-12-10"
+    },
+    {
+      "topic": "许可证与版权说明",
+      "url": "https://info.arxiv.org/help/license/index.html",
+      "access_date": "2026-12-10"
+    },
+    {
+      "topic": "投稿协议（Submittal Agreement）",
+      "url": "https://info.arxiv.org/help/policies/submission_agreement.html",
+      "access_date": "2026-12-10"
+    },
+    {
+      "topic": "内容审核政策",
+      "url": "https://info.arxiv.org/help/moderation/index.html",
+      "access_date": "2026-12-10"
+    },
+    {
+      "topic": "投稿公告排期与 ID 分配",
+      "url": "https://info.arxiv.org/help/availability.html",
+      "access_date": "2026-12-10"
+    },
+    {
+      "topic": "内容类型政策（含学位论文 theses）",
+      "url": "https://info.arxiv.org/help/policies/content-types.html",
+      "access_date": "2026-12-10"
+    },
+    {
+      "topic": "分类体系 taxonomy",
+      "url": "https://arxiv.org/category_taxonomy",
+      "access_date": "2026-12-10"
+    },
+    {
+      "topic": "第三方/代理投稿",
+      "url": "https://info.arxiv.org/help/third_party_submission.html",
+      "access_date": "2026-12-10"
+    },
+    {
+      "topic": "非英文投稿政策",
+      "url": "https://info.arxiv.org/help/faq/multilang.html",
+      "access_date": "2026-12-10"
+    },
+    {
+      "topic": "超大投稿处理",
+      "url": "https://info.arxiv.org/help/sizes.html",
+      "access_date": "2026-12-10"
+    },
+    {
+      "topic": "Withdrawal 撤回说明",
+      "url": "https://info.arxiv.org/help/withdraw.html",
+      "access_date": "2026-12-10"
+    },
+    {
+      "topic": "About arXiv（免费、非同行评审、资助来源）",
+      "url": "https://info.arxiv.org/about/index.html",
+      "access_date": "2026-12-10"
+    },
+    {
+      "topic": "arXiv 政策总览页",
+      "url": "https://info.arxiv.org/help/policies/index.html",
+      "access_date": "2026-12-10"
+    }
+  ]
+}

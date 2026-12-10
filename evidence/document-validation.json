@@ -1,0 +1,49 @@
+{
+  "status": "document checks only; scientific benchmark results are not reproduced",
+  "checks": {
+    "paper/main.pdf": {
+      "pages": 9,
+      "bytes": 546536,
+      "sha256": "9d8ce81c29de119a0df88d77928aed297b201dea49c49133280fb0789d535f14",
+      "all_pages_have_text": true,
+      "replacement_glyphs": 0,
+      "page_bounds_overflow": [],
+      "links": 26
+    },
+    "docs/双向流研究重建与发布说明.pdf": {
+      "pages": 12,
+      "bytes": 535042,
+      "sha256": "0391c5c1ab1be86c637295a547bdf5f4a55975d59e143cadd9a323636ba3f342",
+      "all_pages_have_text": true,
+      "replacement_glyphs": 0,
+      "page_bounds_overflow": [],
+      "links": 95
+    },
+    "metadata": {
+      "abstract_characters": 1187,
+      "ascii_abstract": true,
+      "author_confirmation_required": true,
+      "license_selected": false,
+      "arxiv_id_assigned": false
+    },
+    "source_images": {
+      "multi-space.png": true,
+      "architecture.png": true,
+      "prefix-supervision.png": true,
+      "copy-fusion.png": true
+    },
+    "source_bundle": {
+      "files": [
+        "main.tex",
+        "architecture.png",
+        "multi-space.png",
+        "prefix-supervision.png",
+        "copy-fusion.png"
+      ],
+      "private_thesis_included": false,
+      "latex_compiler": "Tectonic 0.17.0",
+      "remote_arxiv_compile_verified": false,
+      "bibliography": "embedded thebibliography; no external .bib/.bbl dependency"
+    }
+  }
+}

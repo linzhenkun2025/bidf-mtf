@@ -1,0 +1,425 @@
+{
+  "meta": {
+    "task": "BiDF-MTF 双向流知识图谱到文本生成：相关工作查核与谨慎定位（仅调研，不生成项目/论文）",
+    "compiled_at": "2026-12-10",
+    "verification_note": "下列 10 篇文献的题名、作者、年份、URL 均经 ACL Anthology 落地页或 arXiv 摘要页逐一核对；方法一句话与同/异判断基于已核实摘要及论文章节，未逐篇通读全文，正式引用前建议复核全文。",
+    "target_work_facts": {
+      "name": "BiDF-MTF",
+      "full_name": "Bi-Directional Flow for Multi-Spatial Interactive Transformers with Fine-Grained Modeling",
+      "source": "作者本人毕业论文；论文封面日期 2021-11-23（用户记忆为 2022，以封面日期为准）",
+      "parent_model": "MTF（Multi-Spatial Interactive Transformer with Fine-Grained Modeling）：实体级 KG 细化为词级图；三组多头注意力分别在图结构（一跳邻居）、实体内部、实体外部（全局）空间交互后融合",
+      "forward_flow": "图编码器 GraphTransformer + 文本解码器 TextTransformer 的标准图到文本自回归生成；词表生成分布与正向拷贝概率按指针生成方式混合",
+      "reverse_flow": "以已生成文本前缀为条件，TextTransformer 编码前缀，GraphTransformer 经 decoder-to-encoder 注意力输出图节点解码状态；训练阶段用三个实体二分类辅助任务训练，推断阶段用其预测更新动态节点状态并参与拷贝",
+      "auxiliary_tasks_corrected": [
+        "(a) 前缀已提及该实体（二分类）",
+        "(b) 未来解码文本仍将提及该实体（允许重复提及；不是对历史出现做累积惩罚的 coverage）",
+        "(c) 下一个输出词即为该实体"
+      ],
+      "auxiliary_tasks_note": "不存在‘实体关系分类’任务；三项均为实体节点级二分类。",
+      "bidirectional_definition": "双向指 图→文 正向生成流 与 文前缀→图节点状态 反向理解流 共用参数；不是反向梯度、不是倒序生成、也不是从文本抽取/重建一个新 KG。",
+      "known_formula_issue": "公式 4-36：α_copy = softmax(β·α_back_copy + α_forward_copy) ⊙ M_copy_mask。先 softmax 再乘 0/1 mask 缺少归一化；当 mask 全遮蔽时存在零向量回退未定义的问题。重建/复现时必须补归一化与全遮蔽回退分支。",
+      "datasets": [
+        "AGENDA",
+        "WebNLG"
+      ],
+      "metrics": [
+        "BLEU-1..4",
+        "ROUGE-L",
+        "METEOR",
+        "CS（Content Selection，仅实体召回覆盖率）"
+      ]
+    }
+  },
+  "papers": [
+    {
+      "id": "P1",
+      "title": "Deep Graph Convolutional Encoders for Structured Data to Text Generation",
+      "authors": [
+        "Diego Marcheggiani",
+        "Laura Perez-Beltrachini"
+      ],
+      "year": 2018,
+      "venue": "INLG 2018 (Proceedings of the 11th International Conference on Natural Language Generation)",
+      "url": "https://aclanthology.org/W18-6501",
+      "arxiv": null,
+      "dimensions": [
+        "graph-to-text encoder",
+        "prior-art baseline"
+      ],
+      "method": "用带边标签与方向参数化的图卷积编码器直接在图结构上传播节点表示，再接注意力编解码器做结构化数据到文本生成，替代先把图线性化为序列的 RNN 做法。",
+      "similarity": "同属‘显式建模图结构的图到文本编码器’路线，是 BiDF-MTF 图编码器脉络上的早期直接先例。",
+      "difference": "GCN 邻居消息传递，无 Transformer 多空间分组注意力，无词级图细化，无反向流、无动态节点状态、无拷贝/掩码融合。",
+      "supports": [
+        "‘图结构直接编码优于序列线性化’这一动机在 2018 年已有实证"
+      ],
+      "limits": [
+        "不能支持词级图建模、三组注意力融合、双向流或动态拷贝机制的任何首创性主张"
+      ]
+    },
+    {
+      "id": "P2",
+      "title": "Text Generation from Knowledge Graphs with Graph Transformers",
+      "authors": [
+        "Rik Koncel-Kedziorski",
+        "Dhanush Bekal",
+        "Yi Luan",
+        "Mirella Lapata",
+        "Hannaneh Hajishirzi"
+      ],
+      "year": 2019,
+      "venue": "NAACL-HLT 2019",
+      "url": "https://aclanthology.org/N19-1238",
+      "arxiv": "https://arxiv.org/abs/1904.02342",
+      "dimensions": [
+        "graph-to-text Transformer",
+        "AGENDA benchmark",
+        "closest predecessor"
+      ],
+      "method": "提出 Graph Transformer 编码器，把 Transformer 自注意力改造为在 KG 关系边上做多头图注意力，编码器-解码器端到端生成科学文本（AGENDA 数据集即由该工作翻转引入 G2T 任务）。",
+      "similarity": "BiDF-MTF 最直接的前身：同为 Transformer 式图注意力编码器 + 解码器，同样在 AGENDA 上评测，论文基线中的 Graph Transformer 即指此工作。",
+      "difference": "节点为实体级；编码状态在解码期保持静态；没有以文本前缀为条件的反向理解流，没有三个提及分类头，也没有反向信号参与拷贝概率/掩码融合。",
+      "supports": [
+        "AGENDA 作为科学领域 KG-to-text 基准的来源与评测约定",
+        "图注意力 Transformer 编码器是本工作的直接对比脉络"
+      ],
+      "limits": [
+        "不能支持词级细化、多空间注意力分组、反向动态节点状态或反向拷贝融合的新颖性"
+      ]
+    },
+    {
+      "id": "P3",
+      "title": "Data-to-text Generation with Entity Modeling",
+      "authors": [
+        "Ratish Puduppully",
+        "Li Dong",
+        "Mirella Lapata"
+      ],
+      "year": 2019,
+      "venue": "ACL 2019",
+      "url": "https://aclanthology.org/P19-1195",
+      "arxiv": "https://arxiv.org/abs/1906.03221",
+      "dimensions": [
+        "prefix-conditioned entity state",
+        "dynamic entity memory",
+        "planning"
+      ],
+      "method": "面向表格数据到文本生成，为每个实体建立专属记忆表示，并随文本生成步在解码器内动态更新；每层用分层注意力在输入表与实体记忆上做条件生成。",
+      "similarity": "与 BiDF-MTF‘随生成过程演化的实体级动态表征’最接近的先例：都认为静态节点表征不足，需要随已生成内容更新的实体状态。",
+      "difference": "动态实体记忆在解码器注意力回路内更新，任务域为体育表格；并非通过反向文→图辅助流、decoder-to-encoder 注意力解码图节点；没有未来提及/已提及/下一实体三类分类监督，也没有把分类预测转成拷贝掩码。",
+      "supports": [
+        "‘实体表征应随生成动态更新、而非固定不变’在 2019 年已有成型架构"
+      ],
+      "limits": [
+        "不能支持‘前缀条件下在线更新图节点状态’为本首创；其更新通路、监督信号与图结构编码均不同"
+      ]
+    },
+    {
+      "id": "P4",
+      "title": "Modeling Coverage for Neural Machine Translation",
+      "authors": [
+        "Zhaopeng Tu",
+        "Zhengdong Lu",
+        "Yang Liu",
+        "Xiaohua Liu",
+        "Hang Li"
+      ],
+      "year": 2016,
+      "venue": "ACL 2016",
+      "url": "https://aclanthology.org/P16-1008",
+      "arxiv": null,
+      "dimensions": [
+        "coverage",
+        "repetition/omission"
+      ],
+      "method": "维护一个记录历史注意力的 coverage 向量回喂注意力模型，让模型关注尚未翻译的源词，缓解过度翻译与漏译。",
+      "similarity": "与 BiDF-MTF 针对的实体过翻/漏翻问题同源；论文明确将其子任务 (b) 与 coverage 机制对照讨论。",
+      "difference": "coverage 累积的是过去对齐历史并抑制已出现源词；子任务 (b) 预测的是未来是否还会提及，允许首尾呼应/重复强调，不做历史累积惩罚。",
+      "supports": [
+        "重复/遗漏是结构化生成的公认问题，coverage 是标准对照机制",
+        "论文将自身机制与 coverage 区分开的写法是成立的"
+      ],
+      "limits": [
+        "不能支持子任务 (b) 属于 coverage 的变体；也不支持未来提及推理优于 coverage 的结论（需对照实验）"
+      ]
+    },
+    {
+      "id": "P5",
+      "title": "Get To The Point: Summarization with Pointer-Generator Networks",
+      "authors": [
+        "Abigail See",
+        "Peter J. Liu",
+        "Christopher D. Manning"
+      ],
+      "year": 2017,
+      "venue": "ACL 2017",
+      "url": "https://aclanthology.org/P17-1099",
+      "arxiv": null,
+      "dimensions": [
+        "copy mechanism",
+        "pointer-generator",
+        "faithfulness"
+      ],
+      "method": "混合指针-生成网络：既可指向源文拷贝词，又保留生成新词的能力；另用 coverage 跟踪已摘要内容以抑制重复。",
+      "similarity": "BiDF-MTF 拷贝机制（词表分布与拷贝分布按开关混合）的直接来源；论文参考文献 [24] 即此工作。",
+      "difference": "面向摘要/NMT，拷贝分布来自源文注意力；没有图节点概念，没有反向流重加权，也没有用未来提及预测生成掩码。",
+      "supports": [
+        "指针-生成混合拷贝是成熟标准做法，BiDF-MTF 的拷贝骨架可明确归属该脉络"
+      ],
+      "limits": [
+        "不能支持反向流概率融合、图节点动态特征指导拷贝为既有做法的延伸或首创"
+      ]
+    },
+    {
+      "id": "P6",
+      "title": "Structural Information Preserving for Graph-to-Text Generation",
+      "authors": [
+        "Linfeng Song",
+        "Ante Wang",
+        "Jinsong Su",
+        "Yue Zhang",
+        "Kun Xu",
+        "Yubin Ge",
+        "Dong Yu"
+      ],
+      "year": 2020,
+      "venue": "ACL 2020",
+      "url": "https://aclanthology.org/2020.acl-main.712",
+      "arxiv": null,
+      "dimensions": [
+        "reconstruction auxiliary loss",
+        "multi-task",
+        "structure preservation"
+      ],
+      "method": "为图到文本生成引入两类视图（三元组关系视图、线性化图视图）的自编码重建损失，作为多任务训练信号校准模型，缓解核心结构信息被混淆或丢弃。",
+      "similarity": "同属‘主生成任务之外加辅助训练信号以保持输入图信息忠实度’的思路；论文参考文献 [4]。",
+      "difference": "辅助目标是从解码表示重建图视图（重建损失）；BiDF-MTF 反向流是在文本前缀条件下做实体提及状态分类，不重建图结构，也不产生图视图重建损失。",
+      "supports": [
+        "辅助/重建式多任务信号可改善结构保持，这一方向在 2020 年已有 ACL 论文"
+      ],
+      "limits": [
+        "不能支持‘反向理解分类流’为先例；前缀条件节点状态、提及分类与拷贝掩码均不在该工作范围内"
+      ]
+    },
+    {
+      "id": "P7",
+      "title": "Bridging the Structural Gap Between Encoding and Decoding for Data-To-Text Generation",
+      "authors": [
+        "Chao Zhao",
+        "Marilyn Walker",
+        "Snigdha Chaturvedi"
+      ],
+      "year": 2020,
+      "venue": "ACL 2020",
+      "url": "https://aclanthology.org/2020.acl-main.224",
+      "arxiv": null,
+      "dimensions": [
+        "planning",
+        "dual encoder",
+        "faithfulness",
+        "structural gap"
+      ],
+      "method": "DualEnc 同时用图结构编码器与线性文本结构编码器弥合编解码结构鸿沟，并配一个神经规划器，在 WebNLG 上改善忠实生成。",
+      "similarity": "同样认识到图与文本的结构鸿沟、规划与忠实度是 G2T 难点；论文参考文献 [6]。",
+      "difference": "此处的 ‘dual’ 是双编码器，不是双向数据流；规划器在生成前产出内容规划，不是解码期在线的反向理解；没有 decoder-to-encoder 回写节点状态。",
+      "supports": [
+        "结构鸿沟、内容规划、忠实生成是该任务公认挑战，可作为问题动机引用"
+      ],
+      "limits": [
+        "名称相近易被误读为双向流；不能用它支持 BiDF-MTF 的双向/在线状态更新主张"
+      ]
+    },
+    {
+      "id": "P8",
+      "title": "CycleGT: Unsupervised Graph-to-Text and Text-to-Graph Generation via Cycle Training",
+      "authors": [
+        "Qipeng Guo",
+        "Zhijing Jin",
+        "Xipeng Qiu",
+        "Weinan Zhang",
+        "David Wipf",
+        "Zheng Zhang"
+      ],
+      "year": 2020,
+      "venue": "WebNLG+ 2020 (3rd International Workshop on NLG from the Semantic Web), pages 77–88",
+      "url": "https://aclanthology.org/2020.webnlg-1.8",
+      "arxiv": null,
+      "dimensions": [
+        "dual learning",
+        "cycle reconstruction",
+        "G2T-T2G"
+      ],
+      "method": "在非平行图/文数据上做无监督循环回译：G2T 与 T2G（三元组抽取）两个方向互相 bootstrap，用两条循环损失迭代训练。",
+      "similarity": "KG 与文本两个相反方向联合训练的最接近先例，是‘双向’一词最容易被对照的工作。",
+      "difference": "完整图↔文循环重建、T2G 输出三元组；BiDF-MTF 反向流是有监督的实体分类辅助任务、与主任务共享参数，不做回译循环，也不抽取/重建新图。",
+      "supports": [
+        "图-文双向/循环学习在 G2T 领域 2020 年已存在，‘双向’概念不能主张首创"
+      ],
+      "limits": [
+        "不能把 CycleGT 当作 BiDF-MTF 在线动态节点状态或提及分类机制的先例；二者训练范式不同"
+      ]
+    },
+    {
+      "id": "P9",
+      "title": "JointGT: Graph-Text Joint Representation Learning for Text Generation from Knowledge Graphs",
+      "authors": [
+        "Pei Ke",
+        "Haozhe Ji",
+        "Yu Ran",
+        "Xin Cui",
+        "Liwei Wang",
+        "Linfeng Song",
+        "Xiaoyan Zhu",
+        "Minlie Huang"
+      ],
+      "year": 2021,
+      "venue": "Findings of ACL 2021",
+      "url": "https://arxiv.org/abs/2106.10502",
+      "arxiv": "https://arxiv.org/abs/2106.10502",
+      "dimensions": [
+        "joint graph-text",
+        "reconstruction",
+        "alignment",
+        "contemporaneous"
+      ],
+      "method": "在 Transformer 层内嵌结构感知语义聚合模块；设计文本重建、图重建与嵌入空间最优传输对齐三个预训练任务，显式建模图文对齐后微调做 KG-to-text。",
+      "similarity": "时间同期（2021-06），同属图-文联合表征 + 重建式辅助目标；论文参考文献 [16]。",
+      "difference": "重建/对齐发生在预训练阶段、基于 PLM；不从已生成前缀反向解码图节点状态，没有三个提及角色分类头，也没有推断期掩码/拷贝概率融合。",
+      "supports": [
+        "2021 年中图-文联合表示与重建/对齐已是活跃研究方向，定位时应置于该脉络"
+      ],
+      "limits": [
+        "不能支持 BiDF-MTF 在图-文联合学习或重建目标上的首创性；二者层次（预训练 vs 推断期在线状态）不同"
+      ]
+    },
+    {
+      "id": "P10",
+      "title": "INFINITY: A Simple Yet Effective Unsupervised Framework for Graph-Text Mutual Conversion",
+      "authors": [
+        "Yi Xu",
+        "Luoyi Fu",
+        "Zhouhan Lin",
+        "Jiexing Qi",
+        "Xinbing Wang"
+      ],
+      "year": 2022,
+      "venue": "arXiv preprint (2022-09-22)",
+      "url": "https://arxiv.org/abs/2209.10754",
+      "arxiv": "https://arxiv.org/abs/2209.10754",
+      "dimensions": [
+        "later direction",
+        "mutual conversion",
+        "unsupervised",
+        "PLM seq2seq"
+      ],
+      "method": "仅微调一个预训练 seq2seq 模型，把 G2T 与 T2G 都建模为双向序列生成，用回译自动构造合成平行数据，配合 RAML 奖励增强损失做全无监督图文互转。",
+      "similarity": "代表 2022 年以后图文双向互转的后续路线，可用来标定本工作在现代脉络中的位置。",
+      "difference": "全无监督互转、依赖预训练 seq2seq；BiDF-MTF 是有监督前向生成 + 反向理解辅助流，自定义 Transformer 结构，不走回译合成平行数据路线。",
+      "supports": [
+        "双向图文互转在 2022 后沿 PLM/无监督方向继续演进，可作为现代定位参照"
+      ],
+      "limits": [
+        "与 BiDF-MTF 不构成直接可比实验关系；不能据此评价本工作优劣，也不能互为先例"
+      ]
+    }
+  ],
+  "context_papers": [
+    {
+      "title": "Investigating Pretrained Language Models for Graph-to-Text Generation",
+      "authors": [
+        "Leonardo F. R. Ribeiro",
+        "Martin Schmitt",
+        "Hinrich Schütze",
+        "Iryna Gurevych"
+      ],
+      "year": 2020,
+      "url": "https://arxiv.org/abs/2007.08426",
+      "note": "BART/T5 在 AMR、WebNLG、AGENDA 上的 PLM 基线；本论文对比表中的 BART-Large 结果即沿此脉络。定位现代基线时必须复现该工作开源设置，而非仅沿用论文数字。"
+    },
+    {
+      "title": "Stage-wise Fine-tuning for Graph-to-Text Generation",
+      "authors": [
+        "Qingyun Wang",
+        "Semih Yavuz",
+        "Victoria Lin",
+        "Heng Ji",
+        "Nazneen Rajani"
+      ],
+      "year": 2021,
+      "url": "https://arxiv.org/abs/2105.08021",
+      "note": "ACL-IJCNLP 2021 Student Research Workshop；先在 Wikipedia 再到 G2T 的两阶段微调与树级嵌入，代表同期 PLM+图结构结合方向。"
+    }
+  ],
+  "positioning": {
+    "time_context": "工作完成于 2021-11，处于 GNN/自定义 Transformer 图编码器时代后期、PLM（BART/T5）微调兴起之际；未与强 PLM 基线在同等代码条件下充分对比，论文自承距 BART-Large 仍有差距。",
+    "claims_with_boundaries": [
+      "可主张：在 MTF 词级图、三组空间（一跳邻居/实体内部/全局）注意力融合编码器之上，叠加一个反向理解流——以已生成文本前缀为条件，经 decoder-to-encoder 注意力得到图节点解码状态，由 (a) 已提及、(b) 未来提及、(c) 下一实体三个二分类头监督；推断期把 (b) 转掩码、(c) 转反向拷贝概率，与正向拷贝概率融合。",
+      "可主张：该设计的动机是缓解图节点编码特征过度平滑导致的实体过翻/漏翻，并突破静态节点特征表达局限。"
+    ],
+    "established_overlaps": [
+      "图结构显式编码：P1、P2",
+      "随生成动态更新的实体状态：P3",
+      "coverage 历史对齐跟踪：P4",
+      "指针-生成混合拷贝：P5",
+      "重建式辅助多任务保持结构：P6、P9",
+      "结构鸿沟与规划：P7",
+      "图-文双向/循环训练：P8、P10"
+    ],
+    "possible_differentiation": "在已调研工作中，‘前缀条件下在线更新图节点状态 + 三个提及角色分类头 + 掩码/反向拷贝概率融合’这一具体组合未见完全相同的先例。此表述只能作为待验证的调研观察，不能写成‘首创该机制’；须在论文中逐点对照 P3（动态实体记忆）、P6（重建损失）、P8（循环双向）、P9（图文对齐）说明差异。",
+    "modern_standing": "2022 年后 G2T 主线转向 PLM/LLM 微调、图结构线性化与对齐、以及事实性/忠实度评测；本工作的自定义堆叠 Transformer 与小数据训练设定，在现代基准上需要重新定位。其反向理解流思路与现代‘生成过程中结构化状态被文本上下文在线更新’的动机仍可对话，但架构与评测口径不可直接迁移。",
+    "datasets_and_metrics_in_paper": "AGENDA（长文本、专业实体多）与 WebNLG（短文本、关系词汇化与聚合）；指标 BLEU/ROUGE-L/METEOR + CS 实体召回覆盖率。CS 不含关系生成与内容顺序，忠实度结论受此限制。"
+  },
+  "experiments": {
+    "minimal_baselines": [
+      "Entity-Seq2seq（序列化 + LSTM seq2seq）",
+      "GTR-LSTM（拓扑排序序列化解码）",
+      "Graph2seq（GAT + LSTM + 指针拷贝）",
+      "Transformer（图序列化后的标准编解码）",
+      "Graph Transformer（P2, N19-1238）",
+      "BART-base / BART-large（按 P5 脉络与 P-Ribeiro 开源代码复现；可选 T5）",
+      "Coverage 对照：P4 式 coverage 机制；指针生成 coverage：P5"
+    ],
+    "evaluation_metrics": [
+      "文本质量：BLEU-1..4、ROUGE-L、METEOR",
+      "内容覆盖：CS 实体召回；建议补充关系覆盖（RG）与内容顺序（CO）或等价事实性指标",
+      "建议人工评估：实体过翻/漏翻、忠实度、可读性；报告多次随机种子均值与方差"
+    ],
+    "ablations": [
+      "MTF 三组注意力：仅实体内部 / 仅实体外部 / 仅图结构；内部+图结构；外部+图结构；完整三组",
+      "反向三子任务逐一移除：去 (a)、去 (b)、去 (c)（在不启用拷贝的设置下评估共享参数收益）",
+      "推断期反向信号：仅正向拷贝 / 仅反向掩码 / 仅反向拷贝概率 / 无拷贝 / 完整双向融合"
+    ],
+    "diagnostics": [
+      "动态节点状态 vs 静态编码特征（固定 encoder state）对照，验证‘在线更新’是否带来收益",
+      "反向流信号 vs coverage（P4）vs 指针生成 coverage（P5）的并列对照",
+      "超参敏感性：反向拷贝权重 β、掩码阈值 0.5、辅助损失权重 λ；记录全遮蔽与低置信情形的行为",
+      "子任务 (c) 监督信号稳定性检查（论文已观察到随机采样前缀时该信号可能全 0，收益不稳定）"
+    ],
+    "formula_fix_checklist": [
+      "公式 4-36 在 mask 之后重新归一化拷贝概率分布，保证概率和为 1",
+      "定义全遮蔽（M_copy_mask 全 0）时的回退分支：回退到纯词表生成或正向拷贝分布，避免 softmax 零向量 / NaN",
+      "检查 β·α_back_copy + α_forward_copy 相加前后两套分布的尺度一致性",
+      "复现实验时记录掩码触发率与全遮蔽回退触发率"
+    ],
+    "fairness": [
+      "同一数据划分、同一 beam size 与长度约束；PLM 基线用官方代码同等复现，不直接沿用他文数字",
+      "区分‘论文记录值’与‘本人复现值’；参数量、训练预算对齐后再比较"
+    ],
+    "case_study": [
+      "实体过翻（无意义重复拷贝）样例",
+      "实体漏翻（应提及未提及）样例",
+      "需要首尾呼应/反复强调的实体场景，观察子任务 (b) 的判断"
+    ]
+  },
+  "cautions": [
+    "日期以论文封面 2021-11-23 为准，不是 2022；引用与时间定位按此日期。",
+    "辅助任务只有三个实体级二分类：(a) 前缀已提及、(b) 未来仍将提及、(c) 下一输出为该实体；不存在实体关系分类任务。",
+    "子任务 (b) 允许重复提及，语义是未来提及预测，不是对历史出现累积惩罚的 coverage；不要写成 coverage 的变体。",
+    "‘双向’指正向生成流与反向理解流共用参数；不是反向梯度、不是倒序生成、也不是从文本抽取或重建新 KG。",
+    "原论文自身已引用 dual/循环、重建、coverage、拷贝等先例，任何对外表述都不得继承‘首创双向’‘首创辅助任务’‘SOTA’之类说法。",
+    "公式 4-36 存在未归一化与全遮蔽回退未定义的缺陷，引用或复现时必须显式标注并修复。",
+    "论文自承与 BART-Large 存在差距；现有基线未包含同等条件复现的强 PLM，结论限于所测基线与数据集。",
+    "‘知识推理能力’等表述属于作者动机性解释，未由独立实验证明；应作为待验证假设，不能写成已证实结论。",
+    "CS 仅统计实体召回，不含关系与顺序；据此得出的忠实度/覆盖率结论范围有限。",
+    "本 JSON 中各文献的同/异判断基于已核实摘要与论文章节，未逐篇通读全文；正式落笔前应核对原文方法章节与实验设置。"
+  ]
+}
