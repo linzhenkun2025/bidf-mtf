@@ -1,0 +1,317 @@
+{
+  "meta": {
+    "review_round": 1,
+    "reviewer_role": "independent NLP reviewer + academic English editor; did not draft the manuscript",
+    "reviewed_at": "2026-12-11",
+    "manuscript": {
+      "tex": "/Users/bytedance/Desktop/个人文件/林镇坤个人资料/bidf-mtf/paper/main.tex",
+      "pdf": "/Users/bytedance/Desktop/个人文件/林镇坤个人资料/bidf-mtf/paper/main.pdf",
+      "pdf_pages": 19,
+      "figures": 7,
+      "tables": 6,
+      "equations": 17,
+      "compiler_log": "paper/main.log (XeTeX; no undefined references/citations; one underfull hbox, badness 1389, on reference [3])"
+    },
+    "source_evidence": [
+      "/Users/bytedance/Desktop/个人文件/林镇坤个人资料/林镇坤_19214811_毕业论文最终版本.pdf (82 pp.; method PDF 43-56, experiments PDF 58-73)",
+      "evidence/thesis-results.json",
+      "evidence/thesis-hyperparameters.json",
+      "evidence/claim-boundaries.md",
+      "evidence/original-figure-review.json",
+      "evidence/thesis-figures.json",
+      "evidence/document-validation.json",
+      "DEVIATIONS.md",
+      "cross-track lit audit: ../s_000xC7ABaPp/artifacts/paper-v3-reference-audit.json"
+    ],
+    "scope_note": "Read main.tex in full and extracted/rendered all 19 PDF pages; cross-checked numbers, equations, hyperparameters, figures and provenance against the thesis and evidence. No file in the main project was modified. This review does not judge AI-detection scores; it judges research-paper quality, scientific consistency and evidence boundaries.",
+    "evidence_status_rule": "All benchmark numbers are thesis-reported historical values, not rerun in this project; the compact reference implementation is not the original code. These boundaries were checked for internal consistency."
+  },
+
+  "overall_judgment": {
+    "verdict": "Conditionally acceptable as an internal author-review draft; not ready for external submission.",
+    "strengths": [
+      "Central narrative is coherent: prefix-conditioned mention relevance, three-space token interaction, auxiliary training vs. inference-time copy feedback are kept distinct.",
+      "All six result tables match the transcribed thesis values; derived deltas in prose recompute correctly.",
+      "Evidence boundaries are stated honestly: no new benchmark, no multi-seed significance, no coverage/pretrained-matched baseline, reference code separated from original experiments.",
+      "Original figures are embedded with byte-identical pixels to the extracted thesis artwork; figure-to-thesis locators (PDF/printed page) are correct.",
+      "No SOTA claim, no causal over-smoothing claim, no factual-correctness claim; negative WebNLG and negative ablation results are retained."
+    ],
+    "main_gaps": [
+      "Provenance and 'missing record' caveats are scattered through Abstract, Related Work, Method, Setup, Results and captions, making the body read like a delivery report rather than a research paper; they should be consolidated into Sec 4.3, Sec 6 and Appendix B.",
+      "One baseline description sentence is grammatically/logically garbled and must be rewritten.",
+      "Two literature-only baseline rows were dropped from the comparison tables without a note.",
+      "Layout leaves three near-empty pages and four full-page single-float appendix figures; a compact single-column flow would read better.",
+      "Bibliography metadata for two references is incomplete (cross-track lit audit pending); title-page affiliation/contact and rights gates remain unresolved."
+    ],
+    "readiness_for_foreign_submission": "Blocked until: garbled sentence fixed, hedging consolidated, dropped-row omission noted, reference metadata closed, and human rights/consent/license/affiliation gates recorded."
+  },
+
+  "severity_scale": {
+    "critical": "Must fix before any external submission; currently a defect that misleads a reader or blocks submission.",
+    "major": "Should fix in revision; real scientific, provenance, layout or readability issue with a concrete remedy.",
+    "minor": "Polish or optional note; does not block an internal draft.",
+    "pending_cross_track": "Owned by the literature/metadata track; listed here so round 2 can verify closure, not duplicated."
+  },
+
+  "issues": [
+    {
+      "id": "R1-C1",
+      "severity": "critical",
+      "category": "english_naturalness",
+      "location": "Sec 4.2, main.tex L192; PDF p.8",
+      "claim": "GPT-2-Graph2seq baseline description.",
+      "finding": "Sentence: 'The latter is not a wholly from-scratch baseline merely because its task adaptation uses AGENDA.' The double negative and causal clause are unclear; as written it can be read to say the opposite of the intended point. The thesis (5.1.3 item 5) states the decoder is a pretrained 117M GPT-2 with the Graph2seq copy mechanism retained; the baseline is not trained from scratch because its decoder is pretrained, not because of AGENDA adaptation.",
+      "evidence": "Thesis PDF p.50 (printed p.38), baseline item 5; evidence/thesis-results.json GPT-2-Graph2seq row.",
+      "suggestion": "Rewrite positively, e.g. 'GPT-2-Graph2seq replaces the LSTM decoder with the 117M pretrained GPT-2 decoder while retaining the Graph2seq copy mechanism; it is therefore not trained entirely from scratch.'",
+      "must_fix": true
+    },
+    {
+      "id": "R1-C2",
+      "severity": "critical",
+      "category": "references",
+      "location": "Bibliography [9] Ribeiro and [10] Ke/JointGT, main.tex L306-L307; PDF p.12",
+      "claim": "Formal publication metadata.",
+      "finding": "[9] gives only the arXiv URL; the formal venue is NLP4ConvAI @ EMNLP 2021, pp.211-227, Anthology 2021.nlp4convai-1.20. [10] gives only the arXiv URL; formal venue is Findings of ACL-IJCNLP 2021, pp.2526-2538, Anthology 2021.findings-acl.223. A submission-ready bibliography needs the Anthology URL/DOI and page numbers.",
+      "evidence": "Cross-track audit paper-v3-reference-audit.json V3-1, V3-2; checked_claims for ribeiro/jointgt.",
+      "suggestion": "Replace arXiv-only entries with Anthology venue + pages + URL; keep arXiv as a secondary link if desired. Confirm closure in round 2.",
+      "must_fix": true,
+      "pending_cross_track": true
+    },
+    {
+      "id": "R1-C3",
+      "severity": "critical",
+      "category": "submission_gate",
+      "location": "Title page main.tex L9; submission-metadata.json; evidence/claim-boundaries.md",
+      "claim": "Authorship, affiliation, rights.",
+      "finding": "Title page lists only 'Zhenkun Lin' with no affiliation, email or coauthor line. release_gates in submission-metadata.json and claim-boundaries.md list unconfirmed: author English name/coauthor list, advisor/coauthor contribution and consent, thesis/patent/institutional rights, paper/code license, affiliation. None of these can be resolved by the reviewer.",
+      "evidence": "claim-boundaries.md '发布门槛'; submission-metadata.json release_gates, authors_confirmation_required=true, affiliation=null, license=null.",
+      "suggestion": "Before any public posting, record affiliation/contact, confirm advisor/coauthor consent and institutional/thesis license, and choose a paper/code license. Internal draft need not block on this, but external submission does.",
+      "must_fix": true
+    },
+
+    {
+      "id": "R1-M1",
+      "severity": "major",
+      "category": "narrative_hedging_audit",
+      "location": "Whole manuscript; concentration points: Abstract L18, Intro L26/L34, Related Work L38/L41/L44, Method L112/L114/L133/L145/L169/L171, Setup L189/L192/L194/L196, Results L205/L221/L238/L255/L267, captions L186/L218/L232",
+      "claim": "Provenance and missing-record caveats are repeated across the body, producing a report-like tone.",
+      "finding": "Phrases 'original study', 'original record', 'original experiments', 'not establish', 'not certify', 'unresolved', 'retrospectively' recur ~25 times. Sec 4.3 already exists as the provenance home, and Sec 6 is the limitations home; the body Method and Related Work should state the model and position positively, with missing-detail/confound caveats moved out. The current draft mixes three layers the editorial plan wants separated: historical result, formal specification, reconstruction limitation.",
+      "evidence": "docs/PAPER-V3-EDITORIAL-PLAN.md v3 rationale ('写法以原文没有/不能声称/待确认起句，像评注'); evidence/claim-boundaries.md three-layer separation.",
+      "suggestion": "Apply the sentence-by-sentence disposition table in this report under 'hedging_disposition'. Keep one concise thesis-origin sentence in the Introduction; put all 'record unavailable / not specified / not certifiable' statements in Sec 4.3 or Appendix B; keep confound and factuality limits in Sec 6; Method states the formal model without apologetic asides.",
+      "must_fix": true
+    },
+    {
+      "id": "R1-M2",
+      "severity": "major",
+      "category": "evidence_provenance",
+      "location": "Table 2 (AGENDA) main.tex L207-L219; Table 3 (WebNLG) L223-L233; PDF p.9",
+      "claim": "Baseline row completeness versus the thesis.",
+      "finding": "The thesis Table 5-5 includes literature row ReWriter* (BLEU-4 1.05, METEOR 8.38); Table 5-6 includes GTR-LSTM* (BLEU-4 54.00, METEOR 37.30). Both rows are absent from the manuscript tables, and no caption or Sec 4.2 sentence notes the omission. A reviewer comparing against the source will see two dropped literature baselines.",
+      "evidence": "Thesis PDF p.55 Table 5-5 ReWriter* row; p.56 Table 5-6 GTR-LSTM* row; evidence/thesis-results.json webnlg GTR-LSTM row and agenda ReWriter omission.",
+      "suggestion": "Either restore the two literature rows (marked with the same provenance marker used in the thesis), or add one explicit note in Sec 4.2 / table caption: 'The thesis additionally reported literature-only rows ReWriter (AGENDA) and GTR-LSTM (WebNLG); they are omitted here.' Do not leave the tables silently incomplete.",
+      "must_fix": false
+    },
+    {
+      "id": "R1-M3",
+      "severity": "major",
+      "category": "layout",
+      "location": "PDF p.13 (refs [14]-[16] only), p.14 (Appendix A intro only), p.15-p.18 (one [p] figure each), p.19 (Appendix B ~half blank)",
+      "claim": "Float placement and whitespace.",
+      "finding": "References [14]-[16] sit alone on p.13 (~70% blank). Appendix A text sits alone on p.14 because the four appendix figures are forced to [p] pages; each of p.15-p.18 carries one figure with large top/bottom margins. Appendix B ends p.19 ~50% blank. There are no truly empty pages and no duplicated section titles, but the single-column density is poor.",
+      "evidence": "Visual render of main.pdf pages 13-19; main.tex float specifiers: body figures [tb], appendix figures [p] (L321-L324), \\FloatBarrier L296/L326.",
+      "suggestion": "Relax appendix figure placement from [p] to [tb]/[t] or pair two smaller figures per page; reduce height caps (.72/.73 \\textheight) so figures fill their row; let Appendix A/B text flow after the figures; tighten bibliography separation (e.g. \\bibsep) so [14]-[16] join p.12. Re-render and confirm no orphaned headings.",
+      "must_fix": false
+    },
+    {
+      "id": "R1-M4",
+      "severity": "major",
+      "category": "figure_accuracy",
+      "location": "Embedded artwork thesis-fig-4-4.png (Fig 5), 4-5.png (Fig 1), 4-6.png (Fig 6), 4-7.png (Fig 7), 4-8.png (Fig 2), 4-9.png (Fig 3); PDF p.5,p.6,p.7,p.16,p.17,p.18",
+      "claim": "Language consistency of retained original figures.",
+      "finding": "The preserved original artwork contains Chinese labels and legends not translated: e.g. '正向生成流/反向理解流' (Figs 1,6,7), '实体内部空间集 I / 图结构空间集合 E / 实体外部空间集合 G', '三元组集合/其中', 'MTF空间集合转换' (Fig 5), 'β缩放 / 反向流实体拷贝概率 / 正向流实体拷贝概率 / 实体拷贝概率 / 遮掩矩阵' (Fig 3), '(a) 反向图数据... (b) 反向源数据... (c) 内容理解子任务...' (Fig 2). In an English-language manuscript these are readability defects even though pixel preservation is the current policy.",
+      "evidence": "Original-figure-review.json per-figure Chinese-label notes; visual inspection of embedded PNGs; hashes match assets/thesis exactly.",
+      "suggestion": "For an internal archive, keep pixels and add English glosses in captions. For external submission, prepare English-relabeled redraws (the redrawn supplements architecture/multi-space/copy-fusion/prefix-supervision PNGs already exist in paper/ but are not referenced). Do not edit the preserved originals in place.",
+      "must_fix": false
+    },
+    {
+      "id": "R1-M5",
+      "severity": "major",
+      "category": "evidence_provenance",
+      "location": "Table 2 BART-Large row, main.tex L216; Sec 5.1 L221; PDF p.9",
+      "claim": "BART-Large literature variant.",
+      "finding": "The 23.65 BLEU-4 / 25.19 METEOR AGENDA row is the plain (no task-adaptive pretraining) BART-large from Ribeiro Table 3; the STA variant is 25.66/25.74 and LMA 25.30/25.54. The caption only says 'imported from literature' and does not identify the plain variant, so a reader could conflate it with the STA/LMA rows.",
+      "evidence": "Cross-track audit bart_large_row, must_not_confuse; Ribeiro et al. Table 3.",
+      "suggestion": "Caption or Sec 5.1 should note 'plain BART-large without LMA/STA' and repeat that the row uses the literature's own preprocessing/evaluation, not a matched-budget rerun.",
+      "must_fix": false
+    },
+    {
+      "id": "R1-M6",
+      "severity": "major",
+      "category": "layout_caption",
+      "location": "Table 1 caption L186, Table 2 caption L218, Table 3 caption L232; Sec 4.3 L200-L201",
+      "claim": "Caption-level provenance repetition.",
+      "finding": "General provenance ('reported in the original study', 'recorded in the original study') is repeated in data/result captions, while Sec 4.3 already states that all measurements are thesis Tables 5-5 to 5-9 with no rerun. Per the editorial direction, once Sec 4.3 carries the global provenance note, captions should keep only the original table identifier and row-level markers (+ reimplemented / * literature).",
+      "evidence": "main.tex L175, L186, L200-L201, L218, L232; PAPER-V3-EDITORIAL-PLAN.md writing boundary.",
+      "suggestion": "Move 'release identifiers/preprocessing hashes not retained' and general origin statements to Sec 4.3. Caption style: Table 4-6 already follow this ('original Table 5-7/5-8/5-9'); align Tables 1-3 to the same concise style, retaining only the +/* provenance markers in Table 2/3 captions.",
+      "must_fix": false
+    },
+
+    {
+      "id": "R1-m1",
+      "severity": "minor",
+      "category": "english_naturalness",
+      "location": "Sec 1 L26; PDF p.1",
+      "claim": "Double-negative phrasing.",
+      "finding": "'...so static memory is not inherently incapable of conditioning on a prefix.' The double negative is awkward and weakens the point.",
+      "suggestion": "Rewrite positively: '...a static memory can still relate to the prefix through the changing decoder state; the open question is whether an entity-specific prefix account adds a useful content-selection signal.'",
+      "must_fix": false
+    },
+    {
+      "id": "R1-m2",
+      "severity": "minor",
+      "category": "math_symbols",
+      "location": "Eq 16 main.tex L150; Sec 3.5 L148-L153",
+      "claim": "Fusion space (probability vs logit).",
+      "finding": "Eq 16 writes softmax_i(f_t + beta b_t), where f_t is already a post-softmax copy distribution and b_t a normalized next-entity signal; the equation combines two distributions inside a softmax. The thesis Fig 4-9 and Eq 4-36 do not state whether fusion is in probability or logit space, and the manuscript flags the entity-to-token mapping but not this space ambiguity.",
+      "evidence": "Original-figure-review.json 4-9 issue: fusion space not determinable from bar chart; claim-boundaries.md formula 4-36 note.",
+      "suggestion": "Add one clause in Sec 3.5 or Appendix B stating the reference implementation treats the summed copy scores as logits (or probability mass, whichever the code does), and that the thesis record does not specify the space.",
+      "must_fix": false
+    },
+    {
+      "id": "R1-m3",
+      "severity": "minor",
+      "category": "math_symbols",
+      "location": "Sec 3.1 L48 vs Sec 3.2 L63",
+      "claim": "Symbol overlap.",
+      "finding": "\\mathcal E denotes the edge set in the graph triple (e_h,r,e_t), while plain subscript E denotes the external/global neighborhood N_E(i). Different fonts help, but the overlap can confuse; consider E_edge for the edge set or N_X for the global space.",
+      "suggestion": "Optional glyph disambiguation; not required for correctness.",
+      "must_fix": false
+    },
+    {
+      "id": "R1-m4",
+      "severity": "minor",
+      "category": "scientific_consistency",
+      "location": "Sec 4.2 L194-L198",
+      "claim": "Recorded configuration details omitted.",
+      "finding": "The thesis records decoder heads 8 (AGENDA) / 4 (WebNLG), MTF warmup 16000 / 8000 steps, and subword-nmt 0.3.6; the manuscript omits these. Not an error, but a full setup section would include them or state they are not reproduced.",
+      "evidence": "evidence/thesis-hyperparameters.json agenda_mtf/webnlg_mtf/optimizer_reported.",
+      "suggestion": "Add decoder head count and warmup values to the setup paragraph; keep the LR-factor caveat in Sec 4.3.",
+      "must_fix": false
+    },
+    {
+      "id": "R1-m5",
+      "severity": "minor",
+      "category": "evidence_provenance",
+      "location": "paper/submission-metadata.json vs main.tex/main.pdf",
+      "claim": "Stale planning metadata.",
+      "finding": "metadata proposes a different title ('Revisiting Prefix-Conditioned Graph States...') than the manuscript ('Mention-Aware Bidirectional Learning...'); comments say '17 pages, 9 figures' while the current PDF is 19 pages and 7 figures. document-validation.json likewise records 17 pages / 2,363,438 bytes versus the current 19 pages / 2,100,029 bytes.",
+      "suggestion": "Refresh metadata title, page count, figure count and byte/hash after the revision; keep the manuscript title and metadata title aligned before arXiv use.",
+      "must_fix": false
+    },
+    {
+      "id": "R1-m6",
+      "severity": "minor",
+      "category": "layout",
+      "location": "paper/architecture.png, copy-fusion.png, multi-space.png, prefix-supervision.png",
+      "claim": "Unreferenced supplement images.",
+      "finding": "Four redrawn supplement PNGs sit in paper/ but are not referenced by main.tex (which embeds only the seven preserved originals). They will be packaged unless excluded.",
+      "suggestion": "Decide whether the English redraws replace originals in the final; otherwise remove unreferenced PNGs from the submission bundle.",
+      "must_fix": false
+    },
+    {
+      "id": "R1-m7",
+      "severity": "minor",
+      "category": "references",
+      "location": "Bibliography [6] Zhao et al., [13] Chen et al.; main.tex L303, L310",
+      "claim": "Metadata not re-verified this round.",
+      "finding": "[6] Chao Zhao, Marilyn Walker, Snigdha Chaturvedi, ACL 2020, pp.2481-2491, 2020.acl-main.224; [13] Deli Chen et al., AAAI 2020, pp.3438-3445. These were outside the six-paper lit audit; anthology id/pages should be confirmed against proceedings before submission.",
+      "evidence": "Cross-track audit V3-8 flags [13] pages as unverified; [6] was not in audit scope.",
+      "suggestion": "Verify Anthology/AAAI pages and DOI; drop page numbers if proceedings cannot be checked.",
+      "must_fix": false,
+      "pending_cross_track": true
+    },
+    {
+      "id": "R1-m8",
+      "severity": "minor",
+      "category": "scientific_consistency",
+      "location": "Table 1 L184; thesis Table 5-1",
+      "claim": "Vocabulary rows.",
+      "finding": "Table 1 reports post-BPE vocab 19,941 / 1,948; the thesis Table 5-1 also lists raw vocab 24,100 / 2,100. The manuscript label 'Vocabulary after BPE' is correct, but a reader may miss that the raw numbers differ.",
+      "suggestion": "Optional: add '(post-BPE; raw 24,100 / 2,100)' or a note that pre-BPE counts are not reproduced.",
+      "must_fix": false
+    }
+  ],
+
+  "hedging_disposition": {
+    "principle": "Keep honest provenance in exactly three places: one origin sentence in the Introduction, Sec 4.3 Evidence provenance, and Sec 6/Appendices for limitations and reference-code deviations. Method states the formal model positively; Related Work states position and one-sentence contrasts, not negative verdicts on the proposed method.",
+    "items": [
+      {"ref": "L18 Abstract", "text": "'...leaving their effect on relational faithfulness and their advantage over pretrained models unresolved.'", "disposition": "move", "destination": "Sec 6 / Conclusion", "note": "Abstract should close on motivation; the faithfulness/pretrained gap belongs to limitations."},
+      {"ref": "L26 Intro", "text": "'static memory is not inherently incapable of conditioning on a prefix'", "disposition": "rewrite", "destination": "stays in Intro", "note": "Fix double negative (R1-m1); keep the research question."},
+      {"ref": "L30 Intro", "text": "'It is a classification task over the supplied entities, not a separate model that extracts a new graph from generated text.'", "disposition": "trim", "destination": "stays in Intro", "note": "Keep a one-clause scope contrast; drop the report-like elaboration."},
+      {"ref": "L34 Intro", "text": "'The source manuscript is dated November 2021; the results below belong to that original study, not to a newly trained implementation... what the reported comparisons can establish.'", "disposition": "move", "destination": "Sec 4.3", "note": "Intro keeps one sentence: the method and results derive from the author's 2021 master's thesis. The 'not newly trained implementation' and 'what comparisons can establish' phrasing is delivery-report voice; relocate to provenance."},
+      {"ref": "L38 Related Work", "text": "'These interaction patterns are architectural biases; they do not establish that explicit structure is always preferable to linearization.'", "disposition": "move_or_drop", "destination": "Sec 6 confounds", "note": "Related Work should not pre-emptively negate its own architectural bias; the linearization-vs-structure question is a limitation/confound, not a related-work verdict."},
+      {"ref": "L38 Related Work", "text": "'Our study concerns mention-aware feedback in a task-trained graph/text architecture, not a replacement for pretraining.'", "disposition": "trim", "destination": "stays in Related Work", "note": "Keep one concise positioning clause."},
+      {"ref": "L41 Related Work", "text": "'Neither is the same as the backward classification flow studied here. It does not maintain a recurrent entity memory whose previous state is itself the input to the next update.'", "disposition": "trim", "destination": "stays in Related Work", "note": "Retain the recurrent-memory contrast as the key distinction (Puduppully is table-to-text recurrent memory); remove the doubled 'neither/does not' negation."},
+      {"ref": "L44 Related Work", "text": "'This is a difference in supervision, not evidence that the method dominates coverage: the original experiments did not include a matched coverage baseline.'", "disposition": "move", "destination": "Sec 6 confounds", "note": "State the supervision difference in Related Work; the missing matched coverage baseline is an experimental confound and belongs in limitations."},
+      {"ref": "L44 Related Work", "text": "'...it does not reconstruct an entire graph or train through a graph-text-graph cycle.'", "disposition": "trim", "destination": "stays in Related Work", "note": "Keep the CycleGT unsupervised/non-parallel contrast in one clause."},
+      {"ref": "L112 Method", "text": "'The original diagrams retain both cross-attention boxes, so these execution choices follow the equations rather than the mere presence of a box.'", "disposition": "move", "destination": "Appendix A figure note", "note": "Figure-artwork caveat does not belong in the formal Method flow description."},
+      {"ref": "L114 Method", "text": "'The original experiments used equal depths for each module across the two directions.'", "disposition": "move", "destination": "Sec 4.2 config", "note": "This is a recorded configuration fact; place it with the other hyperparameters."},
+      {"ref": "L133 Method", "text": "'The precise reduction from word-node states to an entity state and the alignment of multiword or subword mentions were not fully specified in the original experimental record.'", "disposition": "move", "destination": "Sec 4.3 / Sec 6 alignment limitation", "note": "State the formal head over d_{e,t} in Method; record the unspecified pooling/alignment as a reconstruction gap."},
+      {"ref": "L145 Method", "text": "'The original memory-constrained training also prevented auxiliary gradients from updating the text-side module. Auxiliary supervision therefore did not provide an unrestricted second gradient path through the entire generator.'", "disposition": "split", "destination": "gradient restriction -> Sec 4.2; 'not an unrestricted path' gloss -> Sec 6", "note": "Detached text-side auxiliary features are a config fact; the gradient-path caveat is a limitation."},
+      {"ref": "L169 Method", "text": "'The original logs are unavailable, so it is not possible to certify which normalization and fallback produced the historical scores. The entity-to-token mapping for b_t is another unresolved implementation detail...'", "disposition": "move", "destination": "Sec 4.3 / Appendix B", "note": "Eq 17 remains in Method as the reference-completion rule; the unavailable-log/uncertifiable-history statements go to provenance and reproducibility appendix."},
+      {"ref": "L171 Method", "text": "'The mechanism consequently provides neither a guaranteed coverage constraint nor a guarantee of factual correctness.'", "disposition": "move", "destination": "Sec 6", "note": "Factuality/coverage guarantee limitation; Method need not restate it."},
+      {"ref": "L189 Setup", "text": "'The original record does not fully specify corpus aggregation, matching conventions, or metric signatures.'", "disposition": "move", "destination": "Sec 4.3", "note": "Evaluation-provenance gap; Setup defines CS plainly."},
+      {"ref": "L192 Setup", "text": "'The original tables mix locally reported results with literature rows; these sources are identified below rather than presented as a new uniform rerun.'", "disposition": "move", "destination": "Sec 4.3", "note": "One global provenance sentence; Sec 4.2 introduces baselines without rerun disclaimers."},
+      {"ref": "L194 Setup", "text": "'These are recorded dimensions; the missing original configuration prevents verification of every projection and head-width interface.'", "disposition": "move", "destination": "Sec 4.3", "note": "List dimensions in Setup; mark the unverifiable projection contract in provenance."},
+      {"ref": "L196 Setup", "text": "'The reported learning-rate factor was 0.5, but the original scheduler configuration is not available; it should not be interpreted as a verified constant Adam learning rate.'", "disposition": "move", "destination": "Sec 4.3", "note": "Record the 0.5 Noam factor in Setup; the unverifiable-schedule caveat in provenance."},
+      {"ref": "L205 Results", "text": "'...but they are not controlled evidence about a single architectural change: the models also differ in their encoders and decoders.'", "disposition": "trim", "destination": "stays in Results, detail in Sec 6", "note": "Short confound note is appropriate next to the comparison; full 'not controlled evidence' framing belongs in limitations."},
+      {"ref": "L221 Results", "text": "'It does not establish that the additional mentions express the correct relations.'", "disposition": "remove", "destination": "already covered Sec 6 L285", "note": "Do not repeat the relation-factuality caveat in the main-comparison paragraph."},
+      {"ref": "L238 Results", "text": "'The original ablations reallocated heads when branches were removed, so they should be read as architecture variants rather than identical-capacity interventions.'", "disposition": "keep", "destination": "stays in Results", "note": "Real ablation interpretation caveat; shorten but retain."},
+      {"ref": "L255 Results", "text": "'...but the original record did not report label-frequency or calibration measurements.'", "disposition": "move", "destination": "Sec 4.3", "note": "C's sparse-positive hypothesis stays; the missing-measurement record note goes to provenance."},
+      {"ref": "L267 Results", "text": "'It does not estimate the total effect of B... Nor can the no-copy table and this table be subtracted to obtain an independent contribution for each head.'", "disposition": "keep", "destination": "stays in Results", "note": "Correct ablation-boundary statement; this is analysis, not delivery hedging."},
+      {"ref": "L285/L287/L289/L291 Discussion", "text": "Coverage/relation eval, over-smoothing causal gap, alignment, cost", "disposition": "keep", "destination": "Sec 6", "note": "These are the proper limitations home; ensure Sec 6 does not duplicate Method/Results asides that were moved out."},
+      {"ref": "L294 Conclusion", "text": "'...but does not establish relational faithfulness, a remedy for over-smoothing, or superiority to pretrained...'", "disposition": "trim", "destination": "stays in Conclusion", "note": "Keep one closing limitation clause; do not relist all three detailed gaps already in Sec 6."}
+    ]
+  },
+
+  "verified_consistent": [
+    {"check": "AGENDA Table 2 numbers", "result": "All 7 baseline/ours rows match evidence/thesis-results.json agenda and thesis Table 5-5: Entity-Seq2seq 8.84/26.06/14.91/0.383; Graph2seq 11.53/24.36/17.24/0.532; GPT-2-Graph2seq 12.23/27.66/17.61/0.513; Transformer 14.03/27.35/19.12/0.578; Graph Transformer 15.30/27.09/20.13/0.610; MTF 16.62/29.45/21.10/0.726; BiDF-MTF 17.63/30.81/22.87/0.836; BART-Lit 23.65/–/25.19/–."},
+    {"check": "WebNLG Table 3 numbers", "result": "Rows match evidence webnlg: Entity-Seq2seq 73.70/61.49/44.67/67.38/35.30; Graph2seq 76.68/66.73/51.06/66.18/36.86; Transformer 82.58/73.64/58.69/71.17/41.07; MTF 85.17/76.38/61.39/73.26/43.21; BiDF-MTF 84.68/76.14/61.56/72.97/42.91; BART 89.16/79.86/63.46/73.86/45.49."},
+    {"check": "Derived prose deltas", "result": "Recomputed: MTF-Transformer BLEU4 2.59, CS 0.148; MTF-GraphTransformer 1.32, CS 0.116; BiDF-MTF-MTF CS +0.110 (11.0 pp); WebNLG MTF-Transformer 2.70; BiDF-MTF-MTF 0.17; BART gap 63.46-61.56=1.90. All match prose."},
+    {"check": "Space ablation Table 4", "result": "Internal 11.36/27.31/17.11/0.470; External 13.27/28.58/18.66/0.638; Graph 13.99/29.10/19.52/0.650; Graph+internal 15.85/29.65/20.93/0.716; Graph+external 14.66/30.25/20.07/0.675; All 16.62/29.45/21.10/0.726. Match evidence agenda_mtf_ablation."},
+    {"check": "Auxiliary ablation Table 5", "result": "A+B+C 17.04/30.56/22.14/0.788; w/o A 16.79/30.93/21.98/0.783; w/o B 16.68/30.72/21.84/0.777; w/o C 16.93/30.75/22.30/0.809. Match evidence; C removal raising CS/METEOR is retained honestly."},
+    {"check": "Inference ablation Table 6", "result": "No copy 17.04/30.56/22.14/0.788; Forward copy 17.16/30.76/22.37/0.806; +backward mask 17.32/30.74/22.53/0.820; Backward copy only 15.78/30.48/21.12/0.738; Full 17.63/30.81/22.87/0.836. Match evidence; backward-only 15.78 < MTF 16.62 retained."},
+    {"check": "Hyperparameters", "result": "AGENDA 6 layers, enc 448, embed/dec 512, FFN 2048, heads 3/5/8; WebNLG 256, FFN 1024, depths 4/2, heads 1/3/4; Adam 0.9/0.98, label smoothing 0.1, dropout 0.3/0.4, epochs 30/15, batch 24; BiDF batch 16, accum 4, lambda 0.15, aux warmup 15000, prefix 200, beta 0.4, eta 0.5; beam 5/3, length 430/100, penalty 1; Python 3.7, PyTorch 1.7.1, PyG 1.3.1, RTX 3090. Match evidence/thesis-hyperparameters.json and thesis 5.1.2."},
+    {"check": "Equation-to-thesis mapping", "result": "Eqs 3-4 internal/external dot-product attention map to thesis 4-9/4-11; Eqs 5-6 GAT-style relation score map to 4-13; Eqs 7-8 fusion/LN map to 4-4/4-5/4-7; Eq 10 copy mixture maps to 4-18/4-28/4-37; Eqs 11-13 backward stack map to 4-31/4-32/4-33; Eq 14 BCE expands thesis 4-34 (which showed only -log P); Eq 15 maps to 4-35; Eq 16 maps to 4-36; Eq 17 normalization/fallback is the reference-completion rule, explicitly not attributed to the original."},
+    {"check": "Mention labels A/B/C", "result": "Fig 2 (thesis Fig 4-8) twelve cells match: CRF Model 1/1/1; Event Detection 1/0/0; SemEval 2011 Task 11 0/1/0; HMM Models 0/1/0. Third column correctly described as binary next-entity labels despite original 'Next Word Probabilities' heading."},
+    {"check": "Figure pixel integrity", "result": "All seven embedded PNGs SHA-256 match assets/thesis originals (4-3 21f41db9..., 4-4 5c565d2e..., 4-5 f849455d..., 4-6 ef44d9fa..., 4-7 8a9b29b6..., 4-8 af4e5051..., 4-9 0f1c5274...). No generated or mirrored pixels."},
+    {"check": "Figure locators", "result": "Appendix A page mappings match thesis-figures.json: 4-3 p.43/31, 4-4 p.45/33, 4-5 p.49/37, 4-6 p.51/39, 4-7 p.54/42, 4-8 p.55/43, 4-9 p.56/44."},
+    {"check": "Errata preserved", "result": "4-4 E/G label swap noted in caption and Appendix A; 4-8 heading errata noted; 4-5 'Encoder Embedding' wording noted; 4-6/4-7 retained sublayer boxes without disabled marks, bypass attributed to equations/footnote."},
+    {"check": "Claims within evidence", "result": "No new benchmark, no SOTA claim, no multi-seed/significance, no latency/memory measurement, no relation-level or human eval, no causal over-smoothing result, no pretrained-matched comparison. Reference code differences listed in Appendix B and match DEVIATIONS.md."},
+    {"check": "Bibliography usage", "result": "All 16 bibitems are cited at least once; main.log reports no undefined references or citations. Year 2021 matches thesis cover 2021-11-23 (not the recalled 2022)."},
+    {"check": "Layout defects", "result": "No blank pages, no duplicated titles, no page-boundary overflow, no replacement glyphs. Only one underfull hbox (badness 1389) on reference [3]."}
+  ],
+
+  "submission_blockers": {
+    "empirical_obstacles": [
+      "Original checkpoints, generated test outputs, seeds and evaluation logs are unavailable; the historical normalization/fallback, entity-to-token broadcasting, head-width projection contract and exact Noam schedule cannot be certified from the missing record.",
+      "No independently reproducible benchmark comparison exists: recovering original configurations/weights or running a fully documented new AGENDA/WebNLG evaluation is required before any performance claim can be reproduced.",
+      "The compact reference implementation is a clean-room reconstruction (bilinear graph score, dot-product copy, mean pooling, closed vocab, greedy decoding); its tests and toy smoke run do not validate the historical benchmark numbers."
+    ],
+    "human_gates": [
+      "Author name/coauthor list and advisor/coauthor contribution consent.",
+      "Thesis, patent and institutional rights; paper and code license selection.",
+      "Affiliation/contact on the title page; arXiv account, email verification and endorsement if posted to arXiv.",
+      "Human verification of AI-assisted text/code/figures; no attempt to conceal assistance."
+    ]
+  },
+
+  "round2_focus": [
+    "Verify R1-C1 rewritten baseline sentence reads naturally and states the pretrained GPT-2 decoder correctly.",
+    "Confirm hedging moved per disposition table; count residual 'original record/study' asides in Method and Related Work.",
+    "Confirm dropped ReWriter/GTR-LSTM rows are restored or explicitly noted.",
+    "Confirm bibliography [9]/[10] Anthology metadata closed; [6]/[13] pages verified.",
+    "Re-render after layout changes: no orphaned reference page, no single-figure full-page waste, captions concise.",
+    "Confirm metadata title/page/figure counts match the revised PDF."
+  ]
+}

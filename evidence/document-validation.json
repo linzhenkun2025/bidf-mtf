@@ -2,41 +2,41 @@
   "status": "document checks only; scientific benchmark results are not reproduced",
   "checks": {
     "paper/main.pdf": {
-      "pages": 17,
-      "bytes": 2363438,
-      "sha256": "6ac632b5c284c478a7dc2b668c5b65a0ba5cbe195124998eda80d5d61909d61d",
+      "pages": 15,
+      "bytes": 2100811,
+      "sha256": "9643a24c70f4c9cc616c4e7044758e94fa984ac03afd994d9d4b1a01651d82c5",
       "all_pages_have_text": true,
       "replacement_glyphs": 0,
       "page_bounds_overflow": [],
-      "links": 27,
+      "links": 72,
       "original_figure_pixel_matches": [
         {
-          "original_figure": "4-3",
-          "new_pdf_page": 4
-        },
-        {
-          "original_figure": "4-4",
+          "original_figure": "4-5",
           "new_pdf_page": 5
         },
         {
-          "original_figure": "4-5",
-          "new_pdf_page": 7
-        },
-        {
-          "original_figure": "4-6",
-          "new_pdf_page": 8
-        },
-        {
-          "original_figure": "4-7",
-          "new_pdf_page": 9
-        },
-        {
           "original_figure": "4-8",
-          "new_pdf_page": 10
+          "new_pdf_page": 6
         },
         {
           "original_figure": "4-9",
-          "new_pdf_page": 11
+          "new_pdf_page": 7
+        },
+        {
+          "original_figure": "4-3",
+          "new_pdf_page": 13
+        },
+        {
+          "original_figure": "4-4",
+          "new_pdf_page": 14
+        },
+        {
+          "original_figure": "4-6",
+          "new_pdf_page": 14
+        },
+        {
+          "original_figure": "4-7",
+          "new_pdf_page": 15
         }
       ],
       "all_seven_primary_originals_present": true
@@ -91,35 +91,31 @@
       "links": 0
     },
     "metadata": {
-      "abstract_characters": 1187,
+      "abstract_characters": 1478,
       "ascii_abstract": true,
       "author_confirmation_required": true,
       "license_selected": false,
       "arxiv_id_assigned": false
     },
     "source_images": {
-      "thesis-fig-4-3.png": true,
-      "thesis-fig-4-4.png": true,
       "thesis-fig-4-5.png": true,
-      "thesis-fig-4-6.png": true,
-      "thesis-fig-4-7.png": true,
       "thesis-fig-4-8.png": true,
       "thesis-fig-4-9.png": true,
-      "architecture.png": true,
-      "copy-fusion.png": true
+      "thesis-fig-4-3.png": true,
+      "thesis-fig-4-4.png": true,
+      "thesis-fig-4-6.png": true,
+      "thesis-fig-4-7.png": true
     },
     "source_bundle": {
       "files": [
         "main.tex",
-        "thesis-fig-4-3.png",
-        "thesis-fig-4-4.png",
         "thesis-fig-4-5.png",
-        "thesis-fig-4-6.png",
-        "thesis-fig-4-7.png",
         "thesis-fig-4-8.png",
         "thesis-fig-4-9.png",
-        "architecture.png",
-        "copy-fusion.png"
+        "thesis-fig-4-3.png",
+        "thesis-fig-4-4.png",
+        "thesis-fig-4-6.png",
+        "thesis-fig-4-7.png"
       ],
       "private_thesis_included": false,
       "latex_compiler": "Tectonic 0.17.0",
@@ -131,6 +127,14 @@
       "all_native_pixels_preserved": true,
       "all_display_hashes_match": true,
       "source_sha256": "3019c11b863c8e49211222b2aadc923e6789beeb131b7a8ae0f098e921a050f6"
+    },
+    "clean_source_compile": {
+      "status": "passed",
+      "compiler": "Tectonic 0.17.0",
+      "pages": 15,
+      "warnings": 0,
+      "original_source_pdf_included": false,
+      "remote_arxiv_verified": false
     }
   }
 }

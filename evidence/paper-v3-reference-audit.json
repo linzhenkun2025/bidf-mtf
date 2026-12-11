@@ -1,0 +1,304 @@
+{
+  "meta": {
+    "task": "v3 重建报告：补充文献全文核验（方法/实验/引用准确句/AGENDA 数据与指标溯源）",
+    "review_mode": "下载六篇论文 PDF 通读方法与实验章节，对照 ACL Anthology / arXiv 元数据与本项目 evidence、paper/main.tex；未修改主项目任何文件",
+    "reviewed_at": "2026-12-11",
+    "project_dir": "/Users/bytedance/Desktop/个人文件/林镇坤个人资料/bidf-mtf",
+    "scratch_refs_dir": "agent artifacts/refs（下载件，非主项目）",
+    "scope": [
+      "N19-1238 Koncel-Kedziorski et al. 2019",
+      "P19-1195 Puduppully, Dong, Lapata 2019",
+      "2020.acl-main.712 Song et al. 2020",
+      "2020.webnlg-1.8 Guo et al. 2020 (CycleGT)",
+      "2007.08426 Ribeiro et al. 2021",
+      "2106.10502 Ke et al. 2021 (JointGT)"
+    ],
+    "boundary": "仅核验上述公开文献；原学位论文历史数值仍为 thesis-reported / not rerun，不代原始训练仓库背书。"
+  },
+
+  "agenda_provenance": {
+    "split": {
+      "train": 38720,
+      "validation": 1000,
+      "test": 1000,
+      "source_paper": "Koncel-Kedziorski et al. 2019, §3 The AGENDA Dataset, Table 1",
+      "note": "AGENDA 由该工作随论文发布：约 40k 论文标题-摘要对，图由自动 IE 系统产生；Ribeiro et al. 复用同一 AGENDA test set，未在其论文中重述划分规模。"
+    },
+    "metrics_in_literature": "Ribeiro et al. Table 3（AGENDA test set）列：BLEU、M(METEOR)、BT；另有人工 F/MS/SA（Table 4）。Koncel et al. Table 2：BLEU、METEOR + Best-Worst Scaling 人工评测。",
+    "bart_large_row": {
+      "value_in_thesis_table_5_5": {"BLEU4": 23.65, "METEOR": 25.19},
+      "provenance": "Ribeiro et al. 2021, Table 3, 行 BARTlarge（plain，无任务自适应预训练）",
+      "must_not_confuse": "BARTlarge + STA 行为 25.66 BLEU / 25.74 METEOR；BARTlarge + LMA 为 25.30 / 25.54。23.65/25.19 不是 STA 变体结果。",
+      "caveat": "该数值沿用各文献自身的预处理与评测实现；本项目未复跑，BLEU 实现/分词与论文 CS 实体召回口径不同，不可直接混用排名。"
+    },
+    "cs_metric": "论文表 5-5 的 CS 为词汇实体召回覆盖率，并非上述文献报告的指标；不得把 CS 与文献 BLEU/METEOR 行当作同口径比较。"
+  },
+
+  "papers": [
+    {
+      "key": "koncel",
+      "citation_meta": {
+        "title": "Text Generation from Knowledge Graphs with Graph Transformers",
+        "authors": ["Rik Koncel-Kedziorski", "Dhanush Bekal", "Yi Luan", "Mirella Lapata", "Hannaneh Hajishirzi"],
+        "year": 2019,
+        "venue": "Proceedings of the 2019 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies, Volume 1 (Long and Short Papers) (NAACL-HLT 2019)",
+        "pages": "2284–2293",
+        "anthology_id": "N19-1238",
+        "doi": "10.18653/v1/N19-1238",
+        "url": "https://aclanthology.org/N19-1238/",
+        "arxiv": "https://arxiv.org/abs/1904.02342"
+      },
+      "method_location": {
+        "dataset_section": "§3 The AGENDA Dataset（Table 1 数据统计；38,720 / 1,000 / 1,000 划分）",
+        "model_section": "§4 Graph Transformer 编码器（关系边上的多头图注意力）+ Transformer 解码器",
+        "copy_equations": "Eq.(8) 拷贝门 p=σ(W_copy[h_t ‖ c_t]+b_copy)；Eq.(9) p·α_copy+(1-p)·α_vocab；α_copy 在实体与输入词上打分",
+        "results_table": "Table 2 自动评测：GraphWriter 14.3 BLEU / 18.8 METEOR；GAT 12.2 / 17.2；另 Table 3/4 人工 Best-Worst Scaling"
+      },
+      "method_summary": "图注意力 Transformer 编码器直接在 KG 关系边上聚合，解码器带指针式拷贝，端到端生成科学摘要；并发布 AGENDA 数据集与标准划分。",
+      "relation_to_bidf": {
+        "shared": "同属显式图结构编码器 + 注意力解码器 + 拷贝的 G2T 脉络；是 BiDF-MTF 最直接的架构前身，同样在 AGENDA 评测。",
+        "distinction": "编码状态在解码期静态；没有以已生成前缀为条件反向更新图节点的流，没有已提及/未来提及/下一实体三类二分类头，推断期拷贝分布仅来自解码步注意力，不融合反向提及预测。",
+        "robust_citation_sentence": "Koncel-Kedziorski et al. (2019) introduce a graph-attentional Transformer encoder with a pointer-style copy decoder for scientific abstract generation, and release the AGENDA split of 38,720 training, 1,000 validation and 1,000 test records."
+      },
+      "checked_claims": [
+        "AGENDA 划分规模 38,720/1,000/1,000 与论文 Table 1 一致",
+        "拷贝为实体/输入词打分的指针混合，非词级反向重加权"
+      ],
+      "notes": "论文基线名 GraphWriter；GAT 为其消融编码器变体。"
+    },
+    {
+      "key": "puduppully",
+      "citation_meta": {
+        "title": "Data-to-text Generation with Entity Modeling",
+        "authors": ["Ratish Puduppully", "Li Dong", "Mirella Lapata"],
+        "year": 2019,
+        "venue": "Proceedings of the 57th Annual Meeting of the Association for Computational Linguistics (ACL 2019)",
+        "pages": "2023–2035",
+        "anthology_id": "P19-1195",
+        "doi": "10.18653/v1/P19-1195",
+        "url": "https://aclanthology.org/P19-1195/"
+      },
+      "method_location": {
+        "background_section": "§3 Encoder-Decoder with Conditional Copy（Eq.(2) 上下文注意力；Eq.(3) 生成概率）",
+        "entity_memory": "Figure 2 块 A：实体记忆网络，fθ 更新 Eq.(6)–(8)，门控更新 Eq.(9)；块 B/C 分层注意力 Eq.(10)–(13)",
+        "datasets": "ROTOWIRE（NBA 篮球）+ 作者新建的五倍规模 MLB 棒球数据集；表格记录到文本，非 KG"
+      },
+      "method_summary": "面向体育数据摘要的实体中心架构：为每个实体维护记忆向量，每个解码步经 fθ 与门控更新；分层注意力分别在编码器输出与实体记忆上计算，解码器带条件拷贝。",
+      "relation_to_bidf": {
+        "shared": "都认为静态节点/实体表征不足，需要随生成过程演化的实体状态；是“动态实体状态”最接近的先例。",
+        "distinction": "实体记忆是循环递推（上一步记忆状态 u_{t-1,k} 是下一步更新的输入），发生在表格域 LSTM 解码器内；不是以文本前缀为条件、经 decoder-to-encoder 注意力重新查询的图节点状态；没有三提及分类头，也没有推断期反向提及预测参与拷贝掩码/概率融合。",
+        "robust_citation_sentence": "Puduppully et al. (2019) maintain a gated dynamic entity memory that is updated at each decoder step, with hierarchical attention over encoder outputs and memory, for table-to-text NBA/MLB summaries."
+      },
+      "checked_claims": [
+        "领域为表格/统计数据到文本，不是知识图谱到文本",
+        "记忆更新为循环结构，区别于 BiDF-MTF 角色级输出 D_t（不主张 D_t=f(D_{t-1},y_t) 递推）"
+      ],
+      "notes": "引用时不要称其为 KG 模型；不要把循环实体记忆等同于前缀条件图状态。"
+    },
+    {
+      "key": "song",
+      "citation_meta": {
+        "title": "Structural Information Preserving for Graph-to-Text Generation",
+        "authors": ["Linfeng Song", "Ante Wang", "Jinsong Su", "Yue Zhang", "Kun Xu", "Yubin Ge", "Dong Yu"],
+        "year": 2020,
+        "venue": "Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics (ACL 2020)",
+        "pages": "7987–7998",
+        "anthology_id": "2020.acl-main.712",
+        "doi": "10.18653/v1/2020.acl-main.712",
+        "url": "https://aclanthology.org/2020.acl-main.712/"
+      },
+      "method_location": {
+        "views_definition": "§方法（Intro 末段与方法节）：View 1 = 三元组关系视图，借助节点-词对齐把边重建接地到目标句；View 2 = DFS 遍历得到的图线性化视图，由最终解码器状态逐词重建",
+        "losses": "Loss 1 (triple relations) / Loss 2 (linearized graph)；Table 1 消融：+Loss 1 30.47，+Loss 2 31.13，+Both 31.41（LDC2015E86 BLEU）",
+        "datasets": "AMR LDC2015E86（另报 LDC2017T10）与 WebNLG seen 部分；未使用 AGENDA"
+      },
+      "method_summary": "在标准生成损失之外，加两个离线多任务自编码损失，分别重建三元组边视图（带节点-词对齐）与 DFS 线性化图视图；框架是解码器状态上的可插拔组件，不增加解码期参数，只影响离线训练。",
+      "relation_to_bidf": {
+        "shared": "同属“主生成任务之外加辅助训练信号以保持输入结构”的思路。",
+        "distinction": "重建目标来自解码器隐状态，不重建原始完整图；损失只作用于离线训练，在线推理流程不变；没有前缀条件节点状态、没有提及分类头、不参与推断拷贝。",
+        "robust_citation_sentence": "Song et al. (2020) add two offline multi-task autoencoding losses over auxiliary views—a triple-edge view grounded by node-word alignment and a DFS-linearized graph reconstructed token-by-token from the final decoder state—without adding inference-time parameters."
+      },
+      "checked_claims": [
+        "论文自身称两视图（views），但视图是两种辅助重建对象，不是把原始图拆成两种图；引用时须写清 View 1 边/对齐、View 2 线性化序列",
+        "实验域为 AMR 与 WebNLG，不含 AGENDA",
+        "自编码框架只影响训练，推理流程保持不变（论文 §5.3 训练速度段落明确）"
+      ],
+      "notes": "不要写成“两种图视图重建原始图”；不要把它的辅助损失说成前缀条件监督。"
+    },
+    {
+      "key": "cyclegt",
+      "citation_meta": {
+        "title": "CycleGT: Unsupervised Graph-to-Text and Text-to-Graph Generation via Cycle Training",
+        "authors": ["Qipeng Guo", "Zhijing Jin", "Xipeng Qiu", "Weinan Zhang", "David Wipf", "Zheng Zhang"],
+        "year": 2020,
+        "venue": "Proceedings of the 3rd International Workshop on Natural Language Generation from the Semantic Web (WebNLG+ 2020)",
+        "pages": "77–88",
+        "anthology_id": "2020.webnlg-1.8",
+        "url": "https://aclanthology.org/2020.webnlg-1.8/"
+      },
+      "method_location": {
+        "setting": "§3 假设两个非平行数据集 D_T（文本）与 D_G（图），共享隐内容分布但无平行对",
+        "g2t_component": "§3.1 G2T：T5 序列到序列，图按三元组顺序线性化，加 h_i/r_i/t_i 标记",
+        "t2g_component": "§3.2 T2G：边类型分类器 e_ij=C(v_i,v_j)，含“no-relation”类型；Eq.(6)(7)",
+        "cycle": "§3.3 迭代回译与两条循环损失；数据集 WebNLG 2017、WebNLG+ 2020、GenWiki"
+      },
+      "method_summary": "在非平行文本/图语料上无监督联合训练 G2T 与 T2G，用迭代回译构成两个循环损失；T2G 预测实体对边类型（含无关系）。",
+      "relation_to_bidf": {
+        "shared": "KG 与文本两个相反方向联合训练，是“双向”概念上最易被对照的先例。",
+        "distinction": "无监督、非平行、循环回译重建完整图与文本；BiDF-MTF 用有监督图-文平行例，反向流是对给定图实体做提及状态分类，不抽取/重建新图，不构成图-文-图循环。",
+        "robust_citation_sentence": "CycleGT (Guo et al., 2020) jointly trains unsupervised G2T and T2G on non-parallel text and graph corpora through iterative back-translation and two cycle losses; its T2G head predicts edge types including no-relation."
+      },
+      "checked_claims": [
+        "训练范式为无监督非平行，不是有监督双向多任务",
+        "T2G 输出为图结构（边类型），不是文本提及标签"
+      ],
+      "notes": "引用时不要把 CycleGT 的 cycle 说成 BiDF-MTF 的反向理解流；二者方向定义不同。"
+    },
+    {
+      "key": "ribeiro",
+      "citation_meta": {
+        "title": "Investigating Pretrained Language Models for Graph-to-Text Generation",
+        "authors": ["Leonardo F. R. Ribeiro", "Martin Schmitt", "Hinrich Schütze", "Iryna Gurevych"],
+        "year": 2021,
+        "venue": "Proceedings of the 3rd Workshop on Natural Language Processing for Conversational AI (NLP4ConvAI @ EMNLP 2021)",
+        "pages": "211–227",
+        "anthology_id": "2021.nlp4convai-1.20",
+        "doi": "10.18653/v1/2021.nlp4convai-1.20",
+        "url": "https://aclanthology.org/2021.nlp4convai-1.20/",
+        "arxiv": "https://arxiv.org/abs/2007.08426",
+        "arxiv_versions": "v1 2020-07-16；v3 2021-09-27；Comments: accepted as long paper to NLP4ConvAI, EMNLP2021"
+      },
+      "method_location": {
+        "plms": "§3 BART 与 T5；两种任务自适应预训练 LMA（语言模型适配）与 STA（监督任务适配）",
+        "datasets": "AMR LDC2017T10、WebNLG、AGENDA；AGENDA 输入为标题 + 实体列表 + 三元组的线性化文本，特殊标记 h/r/t",
+        "agenda_table": "Table 3 Results on AGENDA test set：BARTlarge 23.65 BLEU / 25.19 METEOR；BARTlarge+STA 25.66 / 25.74；T5large 22.15 / 23.73"
+      },
+      "method_summary": "在 AMR、Wikipedia KG、科学 KG 三类图域上比较 BART/T5 等 PLM 直接微调图到文本的效果，并分析 LMA/STA 预训练策略；图被线性化为文本序列输入。",
+      "relation_to_bidf": {
+        "shared": "提供强 PLM 基线参照；其分析指出 PLM 即使在图被简化为节点/边标签袋时也能表现良好。",
+        "distinction": "无显式图编码器，图线性化后交给 seq2seq PLM；没有图节点状态随前缀更新，没有提及头，没有反向拷贝融合。",
+        "robust_citation_sentence": "Ribeiro et al. (2021) fine-tune BART/T5 on linearized graph inputs across AMR, WebNLG and AGENDA; on the AGENDA test set their plain BART-large reports 23.65 BLEU and 25.19 METEOR (Table 3)."
+      },
+      "checked_claims": [
+        "23.65/25.19 对应 plain BART-large 行，非 STA 变体",
+        "会议为 NLP4ConvAI 2021 workshop（EMNLP 2021 配套），不是 Findings ACL；arXiv 首版 2020 仅为预印本时间",
+        "论文结论是 PLM 凭借事实知识与线性化输入即可强，不主张显式图结构必要"
+      ],
+      "notes": "bib 当前仅给 arXiv 链接，可补 Anthology 2021.nlp4convai-1.20 与页码 211–227。"
+    },
+    {
+      "key": "jointgt",
+      "citation_meta": {
+        "title": "JointGT: Graph-Text Joint Representation Learning for Text Generation from Knowledge Graphs",
+        "authors": ["Pei Ke", "Haozhe Ji", "Yu Ran", "Xin Cui", "Liwei Wang", "Linfeng Song", "Xiaoyan Zhu", "Minlie Huang"],
+        "year": 2021,
+        "venue": "Findings of the Association for Computational Linguistics: ACL-IJCNLP 2021",
+        "pages": "2526–2538",
+        "anthology_id": "2021.findings-acl.223",
+        "doi": "10.18653/v1/2021.findings-acl.223",
+        "url": "https://aclanthology.org/2021.findings-acl.223/",
+        "arxiv": "https://arxiv.org/abs/2106.10502"
+      },
+      "method_location": {
+        "aggregation_module": "§3 每层 Transformer 内插入结构感知语义聚合模块，按实体/关系池化（Eq.(7)）",
+        "pretraining_tasks": "三个预训练任务：图增强文本重建、文本增强图重建、图文嵌入空间最优传输(OT)对齐",
+        "data": "预训练 KGTEXT（7M 图文对，WikiDump 文本 + WikiData 图）；微调 WebNLG(U)、WebNLG(C)、WebQuestions、PathQuestions；未使用 AGENDA",
+        "results_table": "Table 1：JointGT(BART/T5) 对比 BART、T5 与 SOTA-NPT"
+      },
+      "method_summary": "在预训练编解码器（BART/T5 基座）上注入图结构聚合模块，并用离散词表空间的双向重建与连续嵌入空间 OT 对齐三个预训练任务显式建模图文对齐。",
+      "relation_to_bidf": {
+        "shared": "同期（2021-06）图-文联合表征 + 重建/对齐辅助目标。",
+        "distinction": "重建与对齐发生在预训练阶段；没有解码期以前缀为条件的图状态刷新，没有三提及头，不做推断期拷贝校正。",
+        "robust_citation_sentence": "JointGT (Ke et al., 2021) inserts a structure-aware semantic aggregation module into Transformer layers and pretrains with graph-enhanced text reconstruction, text-enhanced graph reconstruction, and OT-based graph-text embedding alignment, fine-tuned on WebNLG, WebQuestions and PathQuestions."
+      },
+      "checked_claims": [
+        "是图感知联合预训练模型，不是把图线性化后纯靠 PLM 的基线",
+        "微调数据集不含 AGENDA",
+        "bib 当前仅给 arXiv 链接，可补 Anthology 2021.findings-acl.223 与页码 2526–2538"
+      ],
+      "notes": "不要把 JointGT 归入 linearized-PLM 基线；二者在正文中应分两句表述。"
+    }
+  ],
+
+  "v2_errors_and_fixes": [
+    {
+      "id": "V3-1",
+      "severity": "metadata",
+      "location": "paper/main.tex 参考文献 ribeiro 条",
+      "issue": "条目只给 arXiv 2007.08426；正式出处为 NLP4ConvAI @ EMNLP 2021, pp.211–227, Anthology 2021.nlp4convai-1.20。",
+      "evidence": "arXiv Comments: accepted as long paper to NLP4ConvAI, EMNLP2021；Anthology 元数据页码 211–227。",
+      "fix": "补 Anthology URL/DOI 与页码；年份按出版年 2021 标注，arXiv 首版 2020 仅作预印本注记。"
+    },
+    {
+      "id": "V3-2",
+      "severity": "metadata",
+      "location": "paper/main.tex 参考文献 jointgt 条",
+      "issue": "条目只给 arXiv 2106.10502；正式出处为 Findings of ACL-IJCNLP 2021, pp.2526–2538, Anthology 2021.findings-acl.223。",
+      "evidence": "Anthology 2021.findings-acl.223 元数据。",
+      "fix": "补 Anthology URL/DOI 与页码 2526–2538。"
+    },
+    {
+      "id": "V3-3",
+      "severity": "numeric_provenance",
+      "location": "AGENDA 表 5-5 BART-Large (literature) 行 23.65 / 25.19",
+      "issue": "须注明该行为 Ribeiro Table 3 的 plain BART-large（无 LMA/STA）；25.66/25.74 是 BART-large+STA，不可与 23.65/25.19 混用或互换。",
+      "evidence": "Ribeiro Table 3 分组：without task-adaptive pretraining / with LMA / with STA。",
+      "fix": "表注写明文献行来源变体；复跑时冻结同一评测签名，不跨实现比较 BLEU。"
+    },
+    {
+      "id": "V3-4",
+      "severity": "method_description",
+      "location": "Song 相关工作表述（docs/related-work.json P6 与正文 song 句）",
+      "issue": "不得把 Song 描述成“重建两种原始图视图”或“两种图结构视图”。论文重建的是两种辅助视图：三元组边视图（节点-词对齐接地）与 DFS 线性化序列视图；损失只作用于离线训练，推理不变；实验域 AMR + WebNLG，无 AGENDA。",
+      "evidence": "Song §方法与 Table 1 消融（Loss 1 triple relations / Loss 2 linearized graph）；§5.3 训练速度段说明在线推理不变。",
+      "fix": "引用句按 robust_citation_sentence 写清两视图内容与离线训练属性。"
+    },
+    {
+      "id": "V3-5",
+      "severity": "method_description",
+      "location": "JointGT 相关工作表述",
+      "issue": "不得把 JointGT 与线性化 PLM 基线并列归类；它在每层 Transformer 注入结构聚合模块并做重建/OT 对齐预训练。正文若分两句（PLM 线性化基线 = ribeiro；图感知联合预训练 = jointgt）即正确。",
+      "evidence": "JointGT §3 聚合模块与三个预训练任务。",
+      "fix": "保持当前 L38 的分述；检索时勿把 jointgt 挂到 linearized 句下。"
+    },
+    {
+      "id": "V3-6",
+      "severity": "method_description",
+      "location": "CycleGT 相关工作表述",
+      "issue": "CycleGT 为无监督、非平行循环回译；不要写成有监督双向训练，也不要把其 T2G 说成“文本提及分类”。",
+      "evidence": "CycleGT §3 非平行假设、§3.2 边类型预测 Eq.(6)。",
+      "fix": "引用句保留 unsupervised / non-parallel / edge-type 关键词。"
+    },
+    {
+      "id": "V3-7",
+      "severity": "method_description",
+      "location": "Puduppully 相关工作表述",
+      "issue": "其领域为 RotoWire/MLB 表格数据到文本，不是 KG；实体记忆为循环递推结构，引用时不要等同于 BiDF-MTF 的前缀条件图状态。",
+      "evidence": "Puduppully §数据集与 Figure 2 记忆更新 Eq.(6)–(9)。",
+      "fix": "句子标注 table-to-text 与 recurrent memory；区分点写入 distinction。"
+    },
+    {
+      "id": "V3-8",
+      "severity": "minor_unverified",
+      "location": "main.tex bibitem chen（AAAI 2020 页码 3438–3445）",
+      "issue": "该页码未在本次六篇范围内对照 AAAI 正式会议论文集核验；arXiv 1909.03211 仅确认 Comments: Accepted by AAAI 2020。",
+      "evidence": "arXiv 元数据；未下载 AAAI proceedings PDF。",
+      "fix": "投稿前用 AAAI 2020 论文集核对页码，或暂不写页码。"
+    }
+  ],
+
+  "robust_distinctions_summary": {
+    "prefix_conditional_graph_states": "六篇均未在解码期以已生成文本前缀为条件、经 decoder-to-encoder 注意力刷新图节点状态。最接近的 Puduppully 是循环实体记忆；Song/JointGT 的重建发生在解码器状态或预训练阶段。",
+    "three_mention_heads": "六篇均无“已提及 / 未来提及 / 下一实体”三个实体二分类头；Song/JointGT 为重建或对齐目标，CycleGT 为边类型预测。",
+    "inference_copy": "Koncel、Puduppully、See(基线) 有拷贝，但拷贝分布来自当前步注意力；没有把反向提及预测转成掩码或反向拷贝概率并与正向拷贝融合的做法。",
+    "scope_of_claim": "可写“在已调研工作中未见完全相同组合”，不可写首创；上述先例已覆盖图编码器、动态实体记忆、重建辅助、双编码器/规划、循环双向、图文联合预训练与 PLM 基线。"
+  },
+
+  "cautions": [
+    "所有文献数值为各论文自身预处理/评测下结果，本项目未复跑；与论文历史表并列时须标注来源变体。",
+    "AGENDA 标准划分来自 Koncel-Kedziorski et al. 2019；Ribeiro 复用该 test set，未重新定义划分。",
+    "CS 为论文自创词汇实体召回，不与文献 BLEU/METEOR/BERTScore 同口径。",
+    "Song 论文术语 view 指两种辅助重建对象，引用时须如实说明，避免读者误解为两种图结构划分。",
+    "本次未通读六篇附录；方法定位以正文方法/实验章节为准，投稿前建议复核附录超参与对齐工具细节。"
+  ]
+}

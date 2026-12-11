@@ -1,0 +1,260 @@
+{
+  "meta": {
+    "review_round": 2,
+    "reviewer_role": "independent NLP reviewer + academic English editor; did not draft or modify the manuscript",
+    "reviewed_at": "2026-12-11",
+    "manuscript": {
+      "tex": "/Users/bytedance/Desktop/个人文件/林镇坤个人资料/bidf-mtf/paper/main.tex",
+      "pdf": "/Users/bytedance/Desktop/个人文件/林镇坤个人资料/bidf-mtf/paper/main.pdf",
+      "pdf_pages": 15,
+      "figures": 7,
+      "tables": 6,
+      "equations": 17,
+      "pdf_sha256": "9643a24c70f4c9cc616c4e7044758e94fa984ac03afd994d9d4b1a01651d82c5",
+      "compile": "Tectonic 0.17.0; 0 warnings; 0 replacement glyphs; no page overflow; 72 links; no undefined references/citations",
+      "response_file": "evidence/PAPER-REVIEW-RESPONSE.md"
+    },
+    "scope_note": "Re-read the full revised source and all 15 PDF pages; closed each R1 item against the manuscript, evidence JSONs, thesis PDF and figure assets. No file in the main project was modified. Judgment is research-paper quality and evidence boundary, not AI-detection score.",
+    "baseline_rule": "All benchmark numbers remain historical thesis-reported values; no benchmark was rerun; the compact reference implementation is not the original code."
+  },
+
+  "overall_judgment": {
+    "verdict": "Passed round 2 as a private/internal author draft. No remaining critical or major editorial defect in the manuscript itself. External arXiv/public submission is still blocked only by author-side identity, consent, rights and license gates, plus the disclosed, inherent reproducibility limitations.",
+    "round1_resolution": "All R1 critical and major manuscript items are closed or explicitly retained as intended author gates. Remaining items are minor polish and packaging notes only.",
+    "strengths_after_revision": [
+      "Research voice is now positive and concrete in Method and Related Work; provenance and missing-record caveats are concentrated in Sec 4.3, Sec 6 and Appendix B.",
+      "Both dropped literature baselines are restored with explicit * markers and values match the thesis.",
+      "15-page single-column layout is clean: no orphaned reference tail, no forced full-page figure float, no empty pages, no duplicated titles; compile warnings = 0.",
+      "Seven original figures retain byte-identical pixels, each with an English caption key for Chinese artwork labels.",
+      "Bibliography metadata for Ribeiro and JointGT now uses formal Anthology entries; Zhao and Chen page ranges are confirmed.",
+      "Setup now records decoder heads, MTF warmup steps, subword-nmt version and text-side gradient detachment; fusion probability/logit space is described with the reference-code convention and the historical uncertainty kept in provenance."
+    ],
+    "persistent_constraints": [
+      "Historical checkpoints, predictions, seeds and logs are unavailable; several interfaces cannot be certified against the old execution.",
+      "Reference implementation is a clean-room reconstruction; its tests and smoke run do not validate the reported benchmarks.",
+      "Author-side rights/consent/affiliation/license gates are unresolved and were deliberately not fabricated."
+    ]
+  },
+
+  "closure_matrix": [
+    {
+      "r1_id": "C1",
+      "topic": "Garbled GPT-2-Graph2seq baseline sentence",
+      "status": "closed",
+      "evidence": "main.tex L192: 'GPT-2-Graph2seq replaces the LSTM decoder with the 117M pretrained GPT-2 decoder while retaining Graph2seq's copy mechanism.' Meaning is clear and matches thesis 5.1.3 item 5.",
+      "residual": "none"
+    },
+    {
+      "r1_id": "C2",
+      "topic": "Ribeiro / JointGT formal Anthology metadata",
+      "status": "closed",
+      "evidence": "L311 Ribeiro: NLP4ConvAI @ EMNLP 2021, pp.211-227, https://aclanthology.org/2021.nlp4convai-1.20/. L312 JointGT: Findings of ACL-IJCNLP 2021, pp.2526-2538, https://aclanthology.org/2021.findings-acl.223/.",
+      "residual": "none"
+    },
+    {
+      "r1_id": "C3",
+      "topic": "Author identity, affiliation, contact, consent, rights, license",
+      "status": "open_by_design",
+      "evidence": "Title page L9 retains only 'Zhenkun Lin'; submission-metadata.json keeps affiliation=null, license=null, authors_confirmation_required=true and the eight release_gates. No institution/email/rights claim was invented. This is a human gate before public release, not a manuscript defect.",
+      "residual": "Must be completed by the author before any public posting; reviewer cannot resolve."
+    },
+    {
+      "r1_id": "M1",
+      "topic": "Consolidate hedging/provenance into Sec 4.3, Sec 6, Appendix B",
+      "status": "closed",
+      "evidence": "Grep of residual hedging: consolidated in L203 (Sec 4.3), L289/L293/L295 (Sec 6), L333/L335/L337 (Appendix B). Method states the formal model; Related Work states position and one-clause contrasts without pre-emptive negative verdicts. Intro retains a single thesis-origin sentence L34.",
+      "residual": "Two Results sentences L239 and L284 still carry 'original study/results' wording; see R2-m1. Optional voice polish only."
+    },
+    {
+      "r1_id": "M2",
+      "topic": "Restore ReWriter and GTR-LSTM literature rows",
+      "status": "closed",
+      "evidence": "Table 2 L218 ReWriter* 1.05 / – / 8.38 / –; Table 3 L234 GTR-LSTM* – / – / 54.00 / – / 37.30. Values match thesis Tables 5-5/5-6 and evidence JSONs; * = literature value defined in Sec 4.3 and captions.",
+      "residual": "none"
+    },
+    {
+      "r1_id": "M3",
+      "topic": "Layout compaction 19 -> 15 pages",
+      "status": "closed",
+      "evidence": "PDF 15 pages. References span p.11 ([1]-[6]) and p.12 ([7]-[16]) with no orphan tail. Appendix flows p.13 (intro + Fig 4), p.14 (Figs 5-6), p.15 (Fig 7 + Appendix B). Floats use [!htbp]; clean compile, 0 warnings, no overflow.",
+      "residual": "none"
+    },
+    {
+      "r1_id": "M4",
+      "topic": "Preserve original pixels; add English keys for Chinese labels",
+      "status": "closed_per_chosen_route",
+      "evidence": "All seven embedded PNGs SHA-256 match assets/thesis. Captions Figs 1,2,3,5,6,7 supply English keys: forward/backward legend, panels, I/G/E positions and the E-G swap, beta/backward/forward/mask/fused copy labels. Original artwork not edited.",
+      "residual": "Chinese glyphs remain inside the preserved pixels (see R2-m2); accepted trade-off under the pixel-preservation policy."
+    },
+    {
+      "r1_id": "M5",
+      "topic": "Identify plain BART-large (no LMA/STA)",
+      "status": "closed",
+      "evidence": "L201 Sec 4.3 and L221 Table 2 caption: plain BART-large, without LMA/STA, Ribeiro Table 3; uses that paper's preprocessing/evaluation.",
+      "residual": "none"
+    },
+    {
+      "r1_id": "M6",
+      "topic": "Concise table captions; global provenance in Sec 4.3",
+      "status": "closed",
+      "evidence": "Tables 1-6 captions carry only source table identifier and +/* row markers; general origin/provenance statements moved to Sec 4.3.",
+      "residual": "none"
+    },
+    {
+      "r1_id": "m1",
+      "topic": "Static-memory double negative",
+      "status": "closed",
+      "evidence": "L26: 'A static graph memory can still interact with the changing prefix through the decoder state.' Positive phrasing.",
+      "residual": "none"
+    },
+    {
+      "r1_id": "m2",
+      "topic": "Fusion probability-vs-logit space",
+      "status": "closed",
+      "evidence": "L169 reference implementation sums forward/backward probability vectors and treats the sum as softmax scores; L203 lists probability-versus-logit fusion as unresolved historical detail; L337 records probability-space sum before softmax and that the historical convention is unidentified.",
+      "residual": "none"
+    },
+    {
+      "r1_id": "m3",
+      "topic": "Edge-set / external-neighborhood symbol overlap",
+      "status": "retained_by_decision",
+      "evidence": "L48 \\mathcal E edge set; L63 \\mathcal N_E(i) external neighborhood; both terms explicitly defined. Fonts distinguish them; no ambiguity found in reading.",
+      "residual": "none required"
+    },
+    {
+      "r1_id": "m4",
+      "topic": "Record decoder heads, warmup, subword-nmt, gradient detachment",
+      "status": "closed",
+      "evidence": "L194 decoder heads 8 (AGENDA) / 4 (WebNLG); L196 MTF warmup 16,000 / 8,000 steps, subword-nmt 0.3.6, text-side features detached from auxiliary loss while forward generation loss still trains the text module.",
+      "residual": "none"
+    },
+    {
+      "r1_id": "m5",
+      "topic": "Synchronize metadata (title, page/figure/table counts)",
+      "status": "closed",
+      "evidence": "submission-metadata.json title matches L8; comments state 15 pages / 7 figures / 6 tables; abstract matches manuscript; document-validation.json records 15 pages, bytes 2,100,811, matching PDF sha256 9643a24c...",
+      "residual": "none"
+    },
+    {
+      "r1_id": "m6",
+      "topic": "Unreferenced supplement images excluded from bundle",
+      "status": "closed_for_bundle",
+      "evidence": "document-validation.json source_bundle lists main.tex plus only the seven referenced figures; the four redrawn supplements (architecture, copy-fusion, multi-space, prefix-supervision) are project history and not in the bundle.",
+      "residual": "R2-m5: local paper/ folder still contains the four unreferenced PNGs; do not zip the local folder as a submission bundle."
+    },
+    {
+      "r1_id": "m7",
+      "topic": "Zhao / Chen reference page ranges",
+      "status": "closed",
+      "evidence": "L308 Zhao et al. ACL 2020 pp.2481-2491, Anthology 2020.acl-main.224. L315 Chen et al. AAAI 2020 pp.3438-3445; pages verified against the official AAAI PDF (8 pages, printed 3438/3445, six authors).",
+      "residual": "R2-m2: Chen reference still links to arXiv only; AAAI DOI/URL optional."
+    },
+    {
+      "r1_id": "m8",
+      "topic": "Raw vs post-BPE vocabulary",
+      "status": "retained_by_decision",
+      "evidence": "Table 1 keeps the clearly named post-BPE row 19,941 / 1,948; raw 24,100 / 2,100 omitted. Acceptable for the described model.",
+      "residual": "none"
+    }
+  ],
+
+  "residual_and_new_issues": [
+    {
+      "id": "R2-m1",
+      "severity": "minor",
+      "category": "narrative_voice",
+      "location": "Sec 5.1 L239; Sec 5.3 L284; main.tex",
+      "claim": "Residual provenance phrasing inside Results.",
+      "finding": "L239 'The original study therefore does not support an across-the-board advantage for backward feedback.' and L284 'but the original results argue against using it as a direct substitute.' These are defensible interpretation sentences, but 'original study/results' still reads slightly like a delivery note. The mixed WebNLG numbers and the weak backward-only row already carry the force of the point.",
+      "suggestion": "Optional tighten to 'The WebNLG results do not support an across-the-board advantage...' and 'these results argue against...'. No factual change required.",
+      "must_fix": false
+    },
+    {
+      "id": "R2-m2",
+      "severity": "minor",
+      "category": "references",
+      "location": "Bibliography [13] Chen, L315",
+      "claim": "Proceedings URL still arXiv-only.",
+      "finding": "Page range 3438-3445 is confirmed from the official AAAI PDF, but the entry links to https://arxiv.org/abs/1909.03211 only. Other proceedings entries use ACL Anthology URLs.",
+      "suggestion": "Before final external submission, add the AAAI DOI or OJS URL (10.1609/aaai.v34i04.5747); arXiv link may remain secondary.",
+      "must_fix": false
+    },
+    {
+      "id": "R2-m3",
+      "severity": "minor",
+      "category": "figure_readability",
+      "location": "Figs 1 (p.5), 2 (p.6), 3 (p.7), 5 (p.14), 6 (p.14), 7 (p.15)",
+      "claim": "Chinese glyphs retained in preserved artwork.",
+      "finding": "Original pixels are preserved by policy; Chinese labels/legends remain (e.g. '正向生成流/反向理解流', '三元组集合/其中', space-set labels, 'β缩放', '遮掩矩阵', subplot captions in Fig 2). English caption keys compensate, but a reader of an English-language paper still sees untranslated glyphs in the figures.",
+      "suggestion": "For the private archive this is acceptable. If the manuscript is later submitted externally, prepare English-relabeled redraws using the four existing supplement sketches, and swap them in without altering the preserved originals.",
+      "must_fix": false
+    },
+    {
+      "id": "R2-m4",
+      "severity": "minor",
+      "category": "packaging",
+      "location": "paper/architecture.png, copy-fusion.png, multi-space.png, prefix-supervision.png",
+      "claim": "Unreferenced supplement PNGs still in the local folder.",
+      "finding": "The source bundle correctly excludes them, but the local paper/ directory still holds the four unreferenced sketches. Archiving the folder as-is would attach non-manuscript images.",
+      "suggestion": "When producing the submission bundle, include only main.tex and the seven thesis-fig PNGs listed in document-validation.json source_bundle; move supplements to the archive/docs history instead.",
+      "must_fix": false
+    },
+    {
+      "id": "R2-m5",
+      "severity": "minor",
+      "category": "method_provenance",
+      "location": "Sec 3.5 L169",
+      "claim": "Short provenance cross-ref inside Method.",
+      "finding": "'It specifies a valid distribution without attributing the completion to the historical experiments; Section 4.3 identifies the unresolved details.' This cross-reference is consistent with the consolidation plan but sits in the Method body. It is brief and points to the provenance section, so it does not read as a delivery report.",
+      "suggestion": "Optional: move the attribution clause to Appendix B, leaving Eq 17 as the formal rule in Method. No factual or consistency issue.",
+      "must_fix": false
+    }
+  ],
+
+  "verified_consistent_round2": [
+    {"check": "Table 2 AGENDA", "result": "All rows match evidence/thesis: Entity-Seq2seq 8.84/26.06/14.91/0.383; Graph2seq 11.53/24.36/17.24/0.532; GPT-2-Graph2seq 12.23/27.66/17.61/0.513; Transformer 14.03/27.35/19.12/0.578; Graph Transformer+ 15.30/27.09/20.13/0.610; MTF 16.62/29.45/21.10/0.726; BiDF-MTF 17.63/30.81/22.87/0.836; ReWriter* 1.05/–/8.38/–; BART-Large* 23.65/–/25.19/–."},
+    {"check": "Table 3 WebNLG", "result": "Rows match: Entity-Seq2seq 73.70/61.49/44.67/67.38/35.30; Graph2seq 76.68/66.73/51.06/66.18/36.86; Transformer 82.58/73.64/58.69/71.17/41.07; MTF 85.17/76.38/61.39/73.26/43.21; BiDF-MTF 84.68/76.14/61.56/72.97/42.91; BART-Large+ 89.16/79.86/63.46/73.86/45.49; GTR-LSTM* –/–/54.00/–/37.30."},
+    {"check": "Derived prose deltas", "result": "2.59 BLEU-4 / 0.148 CS over Transformer; 1.32 / 0.116 over Graph Transformer; 11.0 pp CS gain; WebNLG +2.70 over Transformer, +0.17 BiDF-MTF over MTF, 1.90 below BART; Graph+internal 15.85 vs Graph+external 14.66; aux and feedback ablation readings all recompute correctly."},
+    {"check": "Ablation tables 4-6", "result": "Space, auxiliary and inference variant values match evidence; C removal raising CS 0.809 and METEOR 22.30, and backward-only 15.78 < MTF 16.62, are retained honestly."},
+    {"check": "Hyperparameters", "result": "AGENDA 6 layers, enc 448, embed/dec 512, FFN 2048, heads 3/5/8, decoder 8; WebNLG 256, FFN 1024, depths 4/2, heads 1/3/4, decoder 4; Adam 0.9/0.98, label smoothing 0.1, dropout 0.3/0.4, epochs 30/15, batch 24; BiDF batch 16, accum 4, lambda 0.15, aux warmup 15,000, prefix 200, beta 0.4, eta 0.5; beam 5/3, length 430/100, penalty 1; Python 3.7, PyTorch 1.7.1, PyG 1.3.1, RTX 3090; subword-nmt 0.3.6; MTF warmup 16,000/8,000. Match evidence/thesis 5.1.2."},
+    {"check": "Equations", "result": "Eqs 1-17 render correctly; labels eq:graphlayer, eq:copy, eq:originalfusion, eq:normalizedfusion resolve; backward stack and mention-BCE/loss map to thesis 4-31/4-33/4-34/4-35; Eq 17 fallback is explicitly the reference-completion rule, not attributed to the historical system."},
+    {"check": "Figure integrity", "result": "Seven embedded PNGs SHA-256 match assets/thesis; placement matches validation mapping (4-5 p.5, 4-8 p.6, 4-9 p.7, 4-3 p.13, 4-4 p.14, 4-6 p.14, 4-7 p.15); appendix locator pages/printed pages correct; E-G label swap and 4-8 heading errata noted in caption and Appendix A."},
+    {"check": "Bibliography", "result": "16 entries, every key cited and defined; no undefined citation. [9]/[10] Anthology closed; [6] Zhao pages 2481-2491; [13] Chen pages 3438-3445 confirmed; only [13] URL remains arXiv-only (R2-m2)."},
+    {"check": "Claims within evidence", "result": "No new benchmark, no SOTA claim, no multi-seed significance, no coverage/pretrained-matched baseline, no latency/memory measure, no relation-level or human eval, no causal over-smoothing result. Negative WebNLG and negative ablation results retained."},
+    {"check": "Document artifact", "result": "PDF sha256 matches document-validation.json; all 15 pages have text; replacement glyphs 0; page overflow list empty; metadata title/abstract/15-page/7-figure/6-table counts consistent."}
+  ],
+
+  "author_gates_unresolved": {
+    "status": "Human-side; not manuscript defects, not fabricated in the draft.",
+    "items": [
+      "Author full name and complete coauthor list confirmed; advisor and contributor roles reviewed; coauthor/advisor consent obtained.",
+      "Affiliation and contact address recorded on the title page.",
+      "Thesis, patent and institutional rights verified; paper and code licenses selected.",
+      "Human verification of AI-assisted text/code/figures and any venue-required disclosure.",
+      "arXiv account, email verification and endorsement completed; if a code URL is referenced, final licensed code made public."
+    ]
+  },
+
+  "evidence_limitations_disclosed": [
+    "Original checkpoints, predictions, seeds and evaluation logs are unavailable.",
+    "Entity pooling, multiword/subword alignment, title copy eligibility, backward-signal entity-to-token mapping, fusion space, post-mask normalization/fallback and exact Noam conventions cannot be certified against the old execution.",
+    "Reference implementation differs from the original (bilinear graph score, dot-product copy, mean pooling, closed vocab, greedy decoding); its unit tests and smoke run are not benchmark evidence.",
+    "No multi-seed uncertainty, label-frequency/calibration measurement, runtime/parameter comparison, relation-level evaluation, human evaluation or contemporary pretrained baseline rerun."
+  ],
+
+  "recommended_actions": {
+    "private_delivery": "Manuscript is ready to hand back to the author as a private draft; no editorial blocker remains.",
+    "before_external_submission": [
+      "Close author gates: identity/coauthor/affiliation/contact, consent, institutional rights, license, AI-assistance disclosure.",
+      "Optional minor polish: R2-m1 Results voice; R2-m2 add AAAI URL for [13]; R2-m4 ensure the bundle excludes the four supplement PNGs.",
+      "If an English-redrawn figure set is preferred over preserved pixels, replace Figs 1/2/3/5/6/7 with English-labeled redraws and keep originals in archive.",
+      "Re-run the clean compile and document validator after the final wording pass; confirm page count, hash and figure-pixel matches again."
+    ]
+  },
+
+  "round3_focus_if_requested": [
+    "Verify final wording pass introduces no number or citation drift.",
+    "Confirm bundle contains only main.tex + seven referenced figures and no supplement images.",
+    "Check that any English-relabeled redraws preserve the A/B/C 1/1/1, 1/0/0, 0/1/0 label pattern and the E-G swap note."
+  ]
+}

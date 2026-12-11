@@ -14,25 +14,36 @@ Fine-Grained Modeling), re-implemented from the thesis description.
 - Source thesis: *Text Generation from Knowledge Graph with Bi-Directional Flow
   for Multi-Spatial Interactive Transformers with Fine-Grained Modeling*,
   dated 2021-11-23.
-- Scope: research reconstruction, code, tests, toy train/generate and author-review
-  manuscript. Large-scale dataset reproduction is not yet completed.
+- Scope: a research manuscript, preserved source diagrams, a compact reference
+  implementation, tests, and a toy smoke run. The manuscript reports the original
+  study; benchmark reproduction with this code is not yet completed.
 
 ## Research documents
 
 - [中文研究重建与发布说明（PDF）](docs/双向流研究重建与发布说明.pdf)
-- [English author-review paper (PDF)](paper/main.pdf) / [LaTeX](paper/main.tex) / [source draft ZIP](paper/arxiv-source-draft.zip)
+- [BiDF-MTF: Mention-Aware Bidirectional Learning for Graph-to-Text Generation (PDF)](paper/main.pdf) / [LaTeX](paper/main.tex) / [source ZIP](paper/arxiv-source-draft.zip)
+- [Publication notes and author checks](docs/PUBLICATION-NOTES.md) / [v2 archived manuscript](paper/archive/v2/main.pdf)
 - [Research package overview](docs/OVERVIEW.md) / [arXiv checklist](docs/ARXIV-CHECKLIST.md)
 - [Original thesis figure collection (PDF)](docs/毕业论文原始模型图提取集.pdf) / [figure provenance and corrections](docs/ORIGINAL-FIGURES.md)
 - [Historical evidence and claim boundaries](evidence/claim-boundaries.md)
 
 ![Original thesis Fig. 4-5: BiDF-MTF architecture](assets/thesis/fig-4-5.png)
 
-**Original-figure revision v2.** The Chinese guide and English manuscript now use
-original thesis Figs. 4-3 through 4-9, with PDF/printed-page locators. Native RGB
-and soft masks are preserved in `assets/thesis/`; no AI upscaling was used. The
-original Fig. 4-4 swaps E/G labels relative to the equations: this is documented,
-not silently repainted. The separate explanatory drawings are labeled as
-reconstructions and distinguish source embeddings from forward graph memory.
+**Research-paper revision v3.** The English manuscript is now organized around
+mention-aware generation: problem, method, data/setup, historical comparisons,
+ablations, and limitations. The new compact reference code remains distinct from
+the original experiments. See [review responses](evidence/PAPER-REVIEW-RESPONSE.md)
+and [publication notes](docs/PUBLICATION-NOTES.md). The independent reviewer
+[passed the revised private draft](evidence/paper-review-round2.json), with no
+remaining critical/major editorial defects; authorship, rights and submission
+gates are still open. The v2 source/PDF are preserved
+in `paper/archive/v2/` and Git history.
+
+The paper and Chinese guide preserve original thesis Figs.4-3--4-9 with
+PDF/printed-page locators. Native RGB and soft masks remain in `assets/thesis/`;
+no AI upscaling was used. English captions provide keys to the Chinese labels.
+Fig.4-4's original E/G swap is documented, not silently repainted. Separate
+explanatory drawings are labeled as reconstructions, not source artwork.
 
 ## 1. Model overview
 
