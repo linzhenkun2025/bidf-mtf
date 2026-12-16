@@ -3,8 +3,8 @@
   "checks": {
     "paper/main.pdf": {
       "pages": 15,
-      "bytes": 2100811,
-      "sha256": "9643a24c70f4c9cc616c4e7044758e94fa984ac03afd994d9d4b1a01651d82c5",
+      "bytes": 2101001,
+      "sha256": "d9c7f105208d5f0a75157a91470cbc70ea58992ba926a5161c5715b966e52c6c",
       "all_pages_have_text": true,
       "replacement_glyphs": 0,
       "page_bounds_overflow": [],
@@ -127,14 +127,6 @@
       "all_native_pixels_preserved": true,
       "all_display_hashes_match": true,
       "source_sha256": "3019c11b863c8e49211222b2aadc923e6789beeb131b7a8ae0f098e921a050f6"
-    },
-    "clean_source_compile": {
-      "status": "passed",
-      "compiler": "Tectonic 0.17.0",
-      "pages": 15,
-      "warnings": 0,
-      "original_source_pdf_included": false,
-      "remote_arxiv_verified": false
     }
   }
 }

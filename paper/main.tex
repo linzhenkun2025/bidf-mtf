@@ -183,7 +183,7 @@ Mean entities &12.4&4.0\\
 Mean reference words &140.3&24.2\\
 Vocabulary after BPE &19,941&1,948\\\bottomrule
 \end{tabular}
-\caption{Processed AGENDA and WebNLG data (thesis Table 5-1 and preprocessing description).}
+\caption{Processed AGENDA and WebNLG data. Splits and means: thesis Table 5-1; post-BPE vocabulary: section 5.1.2 (raw vocabularies in Table 5-1 are 24,100 and 2,100).}
 \label{tab:data}\end{table}
 
 We report BLEU-4, ROUGE-L, and METEOR \cite{bleu,rouge,meteor}. The content-selection measure (CS) is entity recall: the number of distinct source entities recognized in the generated description, divided by the number of source entities. It measures entity omission under the matching procedure; relation correctness and content order require separate evaluation.
@@ -193,7 +193,7 @@ The baselines cover linearized sequence models and explicit graph encoders. Enti
 
 MTF used six encoder/decoder layers on AGENDA, an encoder width of 448, 512-dimensional token embeddings and decoder states, and a 2,048-dimensional feed-forward block. Its internal/external/graph head counts were 3/5/8, with eight decoder heads. On WebNLG, the widths were 256, the feed-forward width was 1,024, the encoder/decoder depths were 4/2, and head counts were 1/3/4, with four decoder heads. BiDF-MTF used the same module depths in both directions.
 
-The study used subword-nmt 0.3.6, a shared graph/text vocabulary, Adam with moment coefficients 0.9/0.98, a Noam schedule with factor 0.5, and label smoothing of 0.1. MTF warmup was reported as 16,000 steps on AGENDA and 8,000 on WebNLG. Dropout was 0.3 and 0.4, respectively. MTF ran for 30/15 epochs, with batch size 24. BiDF-MTF used batch size 16, accumulated gradients over four minibatches, and set $\lambda=0.15$ with auxiliary warmup of 15,000 steps. AGENDA prefixes sampled for auxiliary training were limited to 200 tokens. To reduce memory use, text-side features were detached from the auxiliary loss; the forward generation loss still trained the text module.
+The study used subword-nmt 0.3.6, a shared graph/text vocabulary, Adam with moment coefficients 0.9/0.98, a Noam schedule with factor 0.5, and label smoothing of 0.1. MTF warmup lengths were reported as 16,000 on AGENDA and 8,000 on WebNLG; the original wording does not unambiguously establish their step convention. Dropout was 0.3 and 0.4, respectively. MTF ran for 30/15 epochs, with batch size 24. BiDF-MTF used batch size 16, accumulated gradients over four minibatches, and set $\lambda=0.15$ with auxiliary warmup of 15,000 steps. AGENDA prefixes sampled for auxiliary training were limited to 200 tokens. To reduce memory use, text-side features were detached from the auxiliary loss; the forward generation loss still trained the text module.
 
 Checkpoints were selected using the development set. Beam sizes were 5 for AGENDA and 3 for WebNLG, with output-length limits of 430 and 100 and a length penalty of 1. The experiments used Python 3.7, PyTorch 1.7.1, PyG 1.3.1, and an RTX 3090 GPU.
 

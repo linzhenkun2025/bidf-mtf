@@ -43,7 +43,7 @@ not available.
 | 6 | subword-nmt BPE; shared vocab 19 941 (AGENDA) / 1 948 (WebNLG) | Whitespace tokens; small closed toy vocab | No BPE dependency in the toy pipeline |
 | 7 | When flow depths differ, only the shared low layers are shared (footnote on p. 38) | All graph/text layers are shared between flows | Simplest defensible sharing scheme |
 | 8 | Copy attention uses additive attention scores (background table 2-2) | Dot-product copy scores | Simpler, numerically stable; additive is a drop-in replacement |
-| 9 | Optimizer Adam with Noam warmup/decay, special LR 0.5, β = 0.9/0.98; label smoothing 0.1; dropout 0.3/0.4 | Plain Adam, LR 1e-3; label smoothing off by default (flag exists); dropout 0.1 | Toy stable training; schedule/smoothing left configurable |
+| 9 | Optimizer Adam with Noam warmup/decay, special LR 0.5, β = 0.9/0.98; label smoothing 0.1; dropout 0.3/0.4 | Plain Adam, LR 1e-3; label smoothing not implemented in the CLI/loss (a helper argument is unused); dropout 0.1 | Toy training; schedule and smoothing remain unimplemented |
 | 10 | Aux prediction per entity node | Word-node representations pooled (mean) to one entity vector before the A/B/C heads | Word-level graph; span pooling makes the A/B/C targets well defined |
 | 11 | Full-mask copy behavior not specified | If every copy node is masked, fall back to forward copy over all valid nodes and renormalize; never emit an all-zero/un-normalizable distribution | Numerical safety; covered by `test_mask_fallback.py` |
 | 12 | AGENDA / WebNLG experiments with BLEU, METEOR, ROUGE, CS | Synthetic toy dataset only; no benchmark numbers included | Round scope: code path and properties, not dataset reproduction |

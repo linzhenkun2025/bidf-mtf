@@ -60,6 +60,15 @@
         20.13,
         0.61
       ],
+      "ReWriter (literature row)": [
+        null,
+        null,
+        null,
+        1.05,
+        null,
+        8.38,
+        null
+      ],
       "BART-Large (literature row)": [
         null,
         null,
@@ -88,7 +97,7 @@
         0.836
       ]
     },
-    "source": "Table 5-5; Graph Transformer marked + (reimplemented); BART-Large marked * (literature). Other provenance markers are absent in supplied table and not inferred."
+    "source": "Table 5-5; Graph Transformer marked + (reimplemented); ReWriter and BART-Large marked * (literature). Other provenance markers are absent in supplied table and not inferred."
   },
   "webnlg": {
     "columns": [

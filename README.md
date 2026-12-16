@@ -1,252 +1,153 @@
-# bidf-mtf
+# BiDF-MTF
 
-An independent, runnable PyTorch reference implementation of **BiDF-MTF**
-(Bi-Directional Flow for Multi-Spatial Interactive Transformers with
-Fine-Grained Modeling), re-implemented from the thesis description.
+**Mention-Aware Bidirectional Learning for Graph-to-Text Generation**
 
-> **Status.** This is a reference reconstruction written from the
-> thesis text. The original author's code and trained weights have **not been
-> located** and are not bundled here. The repository contains model code, unit
-> tests, a toy training/generation smoke run, documentation and implementation
-> notes. It does **not** claim to reproduce any paper BLEU / METEOR / ROUGE /
-> content-coverage number, and no benchmark or SOTA result is reported.
+BiDF-MTF couples graph-to-text generation with a prefix-conditioned understanding
+flow. Rather than suppressing an entity as soon as it has appeared, the model
+predicts whether that entity remains relevant to the text still to be generated.
 
-- Source thesis: *Text Generation from Knowledge Graph with Bi-Directional Flow
-  for Multi-Spatial Interactive Transformers with Fine-Grained Modeling*,
-  dated 2021-11-23.
-- Scope: a research manuscript, preserved source diagrams, a compact reference
-  implementation, tests, and a toy smoke run. The manuscript reports the original
-  study; benchmark reproduction with this code is not yet completed.
+[Paper](paper/main.pdf) · [LaTeX](paper/main.tex) · [Experiments](docs/EXPERIMENTS.md) · [Implementation details](DEVIATIONS.md)
 
-## Research documents
+![BiDF-MTF architecture](assets/thesis/fig-4-5.png)
 
-- [中文研究重建与发布说明（PDF）](docs/双向流研究重建与发布说明.pdf)
-- [BiDF-MTF: Mention-Aware Bidirectional Learning for Graph-to-Text Generation (PDF)](paper/main.pdf) / [LaTeX](paper/main.tex) / [source ZIP](paper/arxiv-source-draft.zip)
-- [Publication notes and author checks](docs/PUBLICATION-NOTES.md) / [v2 archived manuscript](paper/archive/v2/main.pdf)
-- [Research package overview](docs/OVERVIEW.md) / [arXiv checklist](docs/ARXIV-CHECKLIST.md)
-- [Original thesis figure collection (PDF)](docs/毕业论文原始模型图提取集.pdf) / [figure provenance and corrections](docs/ORIGINAL-FIGURES.md)
-- [Historical evidence and claim boundaries](evidence/claim-boundaries.md)
+## Method
 
-![Original thesis Fig. 4-5: BiDF-MTF architecture](assets/thesis/fig-4-5.png)
+1. **Word-level graph.** Entity names and an optional title are represented as
+   token groups. Relations are edge attributes, including inverse edges.
+2. **Three interaction spaces.** Internal attention models words within a name;
+   graph attention models relation neighbors; global attention exchanges context
+   across all source words. Their outputs are combined into graph representations.
+3. **Forward generation.** A graph encoder supplies memory to an autoregressive
+   text decoder. A pointer-generator mixture can emit vocabulary words or copy
+   source tokens, summing copy mass for duplicate surface words.
+4. **Backward understanding.** The text module encodes the generated prefix. The
+   graph module attends to it and predicts three entity properties: **A**, already
+   mentioned; **B**, mentioned in the remaining text; **C**, next entity to emit.
+   A and B may both be positive. Common graph/text layers are shared between roles.
+5. **Mention-aware copying.** B filters copy candidates and C corrects the forward
+   copy scores at inference. Generation loss and auxiliary classification loss
+   train shared representations; decoding feedback is a separate mechanism.
 
-**Research-paper revision v3.** The English manuscript is now organized around
-mention-aware generation: problem, method, data/setup, historical comparisons,
-ablations, and limitations. The new compact reference code remains distinct from
-the original experiments. See [review responses](evidence/PAPER-REVIEW-RESPONSE.md)
-and [publication notes](docs/PUBLICATION-NOTES.md). The independent reviewer
-[passed the revised private draft](evidence/paper-review-round2.json), with no
-remaining critical/major editorial defects; authorship, rights and submission
-gates are still open. The v2 source/PDF are preserved
-in `paper/archive/v2/` and Git history.
+The backward flow classifies entities supplied in the input graph; it does not
+extract a new knowledge graph. The original architecture image is retained. Its
+blue/orange arrows indicate forward/backward roles. Source-image labels and their
+E/G notation correction are explained in the paper's figure appendix.
 
-The paper and Chinese guide preserve original thesis Figs.4-3--4-9 with
-PDF/printed-page locators. Native RGB and soft masks remain in `assets/thesis/`;
-no AI upscaling was used. English captions provide keys to the Chinese labels.
-Fig.4-4's original E/G swap is documented, not silently repainted. Separate
-explanatory drawings are labeled as reconstructions, not source artwork.
+## Results
 
-## 1. Model overview
+The following are the **original study's reported results**, transcribed into the
+paper's Tables 2–6. The current compact implementation has not been evaluated on
+AGENDA or WebNLG. Dataset/setup, all comparison rows, ablations and source-table
+locators are in [Experiments](docs/EXPERIMENTS.md); machine-readable values are in
+[the experiment record](evidence/thesis-results.json).
 
-### 1.1 Word-level graph
+### AGENDA
 
-Following section 4.2.1.1 (eq. 4-1), every word of every entity, plus every
-word of the title (the title acts as one independent pseudo-entity), is a
-graph node. Relations are **not** nodes; they are carried as relation ids /
-relation matrices on edges. Each directed triple `(h, r, t)` also adds an
-inverse edge `(t, r_inv, h)`.
+| Model | BLEU-4 | ROUGE-L | METEOR | Entity recall (CS) |
+|---|---:|---:|---:|---:|
+| Transformer | 14.03 | 27.35 | 19.12 | 0.578 |
+| Graph Transformer (+) | 15.30 | 27.09 | 20.13 | 0.610 |
+| MTF | 16.62 | 29.45 | 21.10 | 0.726 |
+| **BiDF-MTF** | **17.63** | **30.81** | **22.87** | **0.836** |
+| BART-Large (*) | 23.65 | — | 25.19 | — |
 
-Three attention spaces (fig. 4-4, eqs. 4-7 … 4-14) are computed on the same
-node set and concatenated, then projected back to `d_model`:
+Compared with MTF, BiDF-MTF adds **1.01 BLEU-4** and **11.0 percentage points of
+entity recall**. CS measures entity mention recall, not relation correctness.
+BART-Large (*) is Ribeiro et al.'s plain variant without LMA/STA, reported under
+their evaluation setup; it is a reference, not a matched-budget rerun. (+) denotes
+an original-study reimplementation; (*) denotes a literature value.
 
-| Space | Heads | Connectivity |
-|-------|-------|---------------|
-| Internal `I` | `n_heads_i` | words inside the same entity/title span |
-| External `E` | `n_heads_e` | every valid node pair |
-| Graph `G` | `n_heads_g` | first-order neighbours from the triples, GAT-style with relation bias, self-loops included |
+### WebNLG
 
-### 1.2 Shared Transformer stacks and the two flows
+| Model | BLEU-4 | ROUGE-L | METEOR |
+|---|---:|---:|---:|
+| Transformer | 58.69 | 71.17 | 41.07 |
+| MTF | 61.39 | 73.26 | 43.21 |
+| **BiDF-MTF** | **61.56** | 72.97 | 42.91 |
+| BART-Large (+) | 63.46 | 73.86 | 45.49 |
 
-The same `graph_layers` (**GraphTransformer**) and `text_layers`
-(**TextTransformer**) module lists are shared by both flows in this compact
-same-depth implementation. The original thesis permits different forward/backward
-depths and shares common lower layers, not necessarily all layers. Original
-Figs.4-5--4-7 show the role-specific routes; execution of cross-attention bypasses
-is established by equations/prose rather than the raster boxes alone:
+The change from MTF is **+0.17 BLEU-4**, with lower BLEU-1, BLEU-2, ROUGE-L and
+METEOR. The WebNLG BART-Large (+) row is the original study's own reimplementation,
+not the AGENDA literature row. The study gives mixed evidence on short
+descriptions rather than a uniform win.
 
-**Forward generation flow (main task, graph → text)**
+### Decoding feedback on AGENDA
 
-- GraphTransformer: IEG self-attention + FFN; its decoder-encoder cross
-  sublayer is **bypassed** (eqs. 4-19 … 4-21). Graph encoding is static and
-  cached across decoding steps.
-- TextTransformer (decoder): causal self-attention + cross-attention to the
-  graph encoding + FFN (eqs. 4-25 … 4-27).
-- Token-level copy attention over graph nodes; copy mass is scattered into the
-  shared vocabulary with `scatter_add` (`index_add_`) so repeated surface words
-  sum their copy probability. A sigmoid gate mixes copy and vocabulary
-  distributions (eq. 4-28).
+| Inference variant | BLEU-4 | CS |
+|---|---:|---:|
+| No copying | 17.04 | 0.788 |
+| Forward copying only | 17.16 | 0.806 |
+| Forward copying + B mask | 17.32 | 0.820 |
+| Backward copying only | 15.78 | 0.738 |
+| Full BiDF-MTF | 17.63 | 0.836 |
 
-**Reverse understanding flow (auxiliary task, text prefix → graph nodes)**
+Auxiliary training is retained in this comparison. Backward predictions work as
+corrections to forward copying; replacing it with backward copying alone is
+weaker. See the full [space and auxiliary-task ablations](docs/EXPERIMENTS.md).
 
-- TextTransformer (encoder): causal self-attention + FFN; its cross sublayer is
-  **bypassed** (eq. 4-29). It encodes only the already-generated **prefix**,
-  so no future token leaks in.
-- GraphTransformer (decoder): IEG self-attention + cross-attention to the prefix
-  text features + FFN (eqs. 4-30 … 4-33).
-- Three binary heads predict subtasks A / B / C per entity.
+## Data and implementation
 
-### 1.3 Auxiliary labels A / B / C
+| Dataset | Train / development / test | Mean entities | Mean reference words |
+|---|---:|---:|---:|
+| AGENDA | 38,720 / 1,000 / 1,000 | 12.4 | 140.3 |
+| WebNLG | 18,102 / 872 / 971 | 4.0 | 24.2 |
 
-Let the target token sequence be `y`, a prefix boundary `k`, prefix `y[:k]`,
-next token `y[k]`, and future tail `y[k:]`. Let `S_e` be the ordered surface
-token ids of entity `e`. Two matching modes are provided; **`span` is the
-default** and matches the thesis entity-mention notion.
+These are the processed splits in the original study. Exact releases,
+preprocessing hashes and evaluation signatures are not available. The repository
+contains a compact PyTorch implementation and a 48-example synthetic dataset,
+not downloaded benchmark data, original checkpoints or a complete benchmark
+evaluation pipeline. [Implementation details](DEVIATIONS.md) enumerate the
+relation-score, copy-attention, alignment, vocabulary and decoding differences.
 
-**`span` mode (default):**
-
-| Label | Rule (1 iff …) | Meaning |
-|-------|----------------|---------|
-| `A[e]` | the contiguous surface span of `e` occurs in `y[:k]` | entity already mentioned in the prefix |
-| `B[e]` | the contiguous surface span of `e` occurs in `y[k:]` | entity may be mentioned later (next token included) |
-| `C[e]` | `id(y[k]) ∈ S_e` | next token hits any surface word; not complete entity-start detection |
-
-The next token is included in B's future region: it is still future when the
-prefix ends at `k`. At an inside-entity boundary, full-span matching can miss
-an ongoing partial mention; this remains an explicit alignment limitation.
-
-**`token` mode (`--label-mode token`, token-aligned variant):** A/B fire on
-*any* surface token appearing in the prefix / future tail, even when the full
-contiguous span does not occur. This is a weaker token-level diagnostic; it is
-not full entity-span semantics.
-
-- **B allows duplicates:** B is an existence flag. If the entity reappears one
-  or several times in the future tail, `B[e] = 1`; it is not a count and not a
-  coverage penalty.
-- **C is not relation classification.** C flags whether the next token hits an
-  entity surface; it does not predict a relation type between entities.
-- `UNK` never counts as a surface match. Matching is by shared vocabulary id.
-- **Shared-word overlap:** when two entities share a surface word, `span` mode
-  keeps them distinct (the full span must occur); `token` mode can fire for both
-  on the shared word. An overlap regression test is included.
-
-### 1.4 Inference copy fusion
-
-At inference (eqs. 4-36 … 4-37), the reverse flow produces:
-
-- `B` probability → threshold 0.5 → keep/mask matrix `M_copy_mask`; masked
-  entities' copy positions are suppressed when the head is correct; this is not
-  a no-repetition or factuality guarantee.
-- `C` probability → normalized reverse copy distribution `α_back_copy`.
-
-```
-α_copy = softmax( β · α_back_copy + α_forward_copy ) ⊙ M_copy_mask
-P(w)   = p · α_copy(w) + (1 − p) · α_vocab(w)
-```
-
-`β = 0.4` by default. After masking the distribution is renormalized. If the
-mask removes **every** copy node for a sample (full-mask fallback), the forward
-copy distribution over all valid nodes is used instead of an all-zero /
-unnormalizable vector.
-
-## 2. Project layout
-
-```
-bidf-mtf/
-├── bidf_mtf/
-│   ├── config.py        # ModelConfig / TrainConfig
-│   ├── vocab.py         # shared graph/text vocabulary
-│   ├── graph.py         # word-level graph + A/B/C label construction
-│   ├── dataset.py       # JSONL dataset, collation, masks
-│   ├── attention.py     # generic MHA + three-space IEG module
-│   ├── modules.py       # shared Graph/Text Transformer layers
-│   ├── copy.py          # scatter copy + masked inference fusion + fallback
-│   ├── losses.py        # generation NLL + auxiliary BCE
-│   ├── model.py         # BiDFMTF: forward / reverse flows, generation
-│   ├── train.py         # training CLI
-│   └── generate.py      # generation CLI
-├── data/toy.jsonl       # deterministic closed-vocabulary toy set
-├── scripts/make_toy_data.py
-├── tests/               # property + smoke tests
-├── reproduction/reproduction_record.json
-├── .github/workflows/ci.yml
-├── pyproject.toml
-├── requirements.txt
-├── DEVIATIONS.md
-└── LICENSE              # All Rights Reserved, license choice pending
-```
-
-## 3. Quick start
+## Quick start
 
 ```bash
-# independent virtualenv (does not touch the global environment)
 python3.11 -m venv .venv
-.venv/bin/pip install -r requirements.txt
+.venv/bin/pip install -e '.[dev]'
+.venv/bin/python -m pytest tests -q
 
-# toy dataset (already committed; regenerate if needed)
-.venv/bin/python scripts/make_toy_data.py --out data/toy.jsonl --n 48
-
-# toy training smoke run
+# A training/generation smoke run on synthetic data
 .venv/bin/python -m bidf_mtf.train \
-    --data data/toy.jsonl --output-dir runs/toy --epochs 30
-
-# greedy generation from a saved checkpoint
+  --data data/toy.jsonl --output-dir runs/toy --epochs 30
 .venv/bin/python -m bidf_mtf.generate \
-    --checkpoint runs/toy/checkpoint.pt --data data/toy.jsonl --index 0
-
-# tests
-.venv/bin/python -m pytest tests/ -q
+  --checkpoint runs/toy/checkpoint.pt --data data/toy.jsonl --index 0
 ```
 
-### Record format (JSONL)
+The tests exercise normalization, duplicate-word copy accumulation, prefix
+isolation, parameter sharing, padding, label alignment and masked-copy fallback.
+The toy run checks optimization and generation on a small training set; it is
+not held-out or benchmark evidence. To reproduce the paper's performance, a
+benchmark pipeline and the original settings must first be established.
+
+### Input format
 
 ```json
-{
-  "id": "toy-000",
-  "title": ["this", "in", "detection"],
-  "entities": [["event", "model"], ["error", "score"], ["whisper", "detection"]],
-  "triples": [[0, "PART-OF", 2], [2, "CONJUNCTION", 0]],
-  "text": ["event", "model", "and", "error", "score", "help", "whisper", "detection", "."]
-}
+{"id":"example","title":["graph","generation"],"entities":[["event","model"],["error","score"]],"triples":[[0,"RELATED-TO",1]],"text":["event","model","improves","error","score","."]}
 ```
 
-`triples` entries are `[head_entity_index, relation, tail_entity_index]`.
+Each JSONL record contains tokenized entities/text and triples
+`[head_entity_index, relation, tail_entity_index]`. In the reference implementation,
+A/B use exact contiguous surface matches by default; C is a next-token surface
+hit. Partial names, aliases and pronouns remain alignment limitations. Auxiliary
+text features are detached by default; `--aux-full-gradient` enables the alternate
+route. Full-copy masking falls back to the normalized forward distribution.
 
-## 4. Training notes
+## Limitations and sources
 
-- Objective: `L = L_gen + λ · L_aux`, `λ = 0.15` by default.
-- `L_gen` is the token-level NLL over the copy+vocab mixture (eq. 3-17).
-- `L_aux` is binary cross-entropy over the three A/B/C heads (eq. 4-34).
-- **Aux gradient handling (original GPU-saving choice):** by default the prefix
-  text features are detached before the reverse flow, so the auxiliary loss does
-  not update the text side. Pass `--aux-full-gradient` to let aux gradients flow
-  into the shared TextTransformer. See `DEVIATIONS.md` for the distinction.
-- The reverse prefix boundary is sampled per record; `--max-prefix-len` caps it.
-- Gradient accumulation is supported via `--grad-accum-steps` (the thesis uses
-  4; the toy default is 1).
+The reported study has no multi-seed uncertainty estimate, matched coverage
+baseline, relation-level factuality measurement or decoding-cost comparison.
+AGENDA and WebNLG differ in domain and structure as well as length, so their
+contrast does not isolate length. The copy mask does not constrain the vocabulary
+branch or guarantee factual correctness.
 
-## 5. Configuration
+The paper derives from Zhenkun Lin's 2021 M.Eng. study. Its original Tables 5-5–5-9
+are mapped to the [experiment record](evidence/thesis-results.json) and
+[reported configuration](evidence/thesis-hyperparameters.json). AGENDA originates
+in [Koncel-Kedziorski et al.](https://aclanthology.org/N19-1238/); the pretrained
+reference is from [Ribeiro et al.](https://aclanthology.org/2021.nlp4convai-1.20/).
+See the paper for the full bibliography.
 
-| Flag | Default | Meaning |
-|------|---------|---------|
-| `--d-model` | 64 | hidden size (toy; paper uses 512/448 or 256) |
-| `--d-ff` | 128 | FFN size (toy; paper uses 2048 / 1024) |
-| `--n-graph-layers` | 2 | GraphTransformer depth |
-| `--n-text-layers` | 2 | TextTransformer depth |
-| `--beta-back` | 0.4 | reverse copy weight factor β |
-| `--mask-threshold` | 0.5 | B-probability keep threshold |
-| `--aux-weight` | 0.15 | λ on the auxiliary loss |
-| `--aux-full-gradient` | off | do not detach text-side features for aux |
-| `--label-mode` | `span` | A/B matching: contiguous span, or `token` any-token variant |
-| `--max-prefix-len` | 32 | cap on reverse prefix length |
+## License
 
-## 6. Tests
-
-The suite checks: probability normalization, same-word copy summation, no future
-leakage (reverse flow ignores the corrupted teacher-forced future; prefix encoder
-is causal), A/B/C label rules (including B allowing repeats), full-mask
-fallback, shared parameters, padding/order robustness, and a real-gradient toy
-training loss decrease.
-
-## 7. License
-
-`LICENSE` is **All Rights Reserved** pending the owner's open-license decision.
-No open license is chosen on the owner's behalf here.
+The current [LICENSE](LICENSE) reserves all rights. An open-source license has
+not yet been selected; public source visibility alone would not grant reuse rights.
